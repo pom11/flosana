@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscription Plans — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-primary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .plans-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+      justify-content: space-between;
+    }
+
+    .plans-appbar h1 {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+    }
+
+    .info-icon {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-full);
+      background: var(--bg-dark);
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 600;
+      font-style: italic;
+      font-family: Georgia, serif;
+    }
+
+    /* ── Scrollable content ── */
+    .plans-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: calc(var(--nav-height) + var(--space-8));
+    }
+
+    /* ── Billing toggle ── */
+    .billing-toggle-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--safe-area-x);
+    }
+
+    .billing-label {
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .billing-label.active {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .toggle-track {
+      width: 48px;
+      height: 28px;
+      background: var(--color-primary);
+      border-radius: var(--radius-full);
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-thumb {
+      width: 22px;
+      height: 22px;
+      background: white;
+      border-radius: var(--radius-full);
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toggle-track.annual .toggle-thumb {
+      transform: translateX(20px);
+    }
+
+    .save-badge {
+      font-size: var(--caption-size);
+      font-weight: 600;
+      color: var(--color-primary);
+      background: rgba(46, 125, 50, 0.1);
+      padding: 2px var(--space-2);
+      border-radius: var(--radius-full);
+    }
+
+    /* ── Plan section label ── */
+    .plan-section-label {
+      padding: var(--space-2) var(--safe-area-x) var(--space-2);
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ── Plan cards ── */
+    .plan-card {
+      margin: 0 var(--safe-area-x) var(--space-3);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      border: 1.5px solid var(--border);
+      padding: var(--space-4);
+      position: relative;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .plan-card:hover {
+      box-shadow: var(--shadow-s);
+    }
+
+    .plan-card.recommended {
+      border-color: var(--color-primary);
+      box-shadow: var(--shadow-s);
+      background: linear-gradient(180deg, rgba(46, 125, 50, 0.03) 0%, var(--bg-secondary) 100%);
+    }
+
+    .recommended-badge {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--color-primary);
+      color: white;
+      padding: 2px var(--space-3);
+      border-radius: var(--radius-full);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .plan-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    .plan-name {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+    }
+
+    .plan-desc {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .plan-price {
+      text-align: right;
+    }
+
+    .plan-price .amount {
+      font-size: var(--display-size);
+      font-weight: var(--display-weight);
+      color: var(--color-primary);
+      line-height: 1;
+    }
+
+    .plan-price .period {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .plan-price .original {
+      font-size: var(--caption-size);
+      color: var(--text-muted);
+      text-decoration: line-through;
+      margin-right: 4px;
+    }
+
+    /* ── Features list ── */
+    .plan-features {
+      list-style: none;
+      margin-bottom: var(--space-4);
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding: var(--space-1) 0;
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    .plan-features li .check {
+      color: var(--color-primary);
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .plan-features li.disabled {
+      color: var(--text-muted);
+    }
+
+    .plan-features li.disabled .check {
+      color: var(--text-muted);
+    }
+
+    /* ── Choose button ── */
+    .choose-btn {
+      width: 100%;
+      padding: var(--space-2) var(--space-4);
+      border: 1.5px solid var(--color-primary);
+      border-radius: var(--radius-full);
+      background: transparent;
+      color: var(--color-primary);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choose-btn:hover {
+      background: rgba(46, 125, 50, 0.05);
+    }
+
+    .plan-card.recommended .choose-btn {
+      background: var(--color-primary);
+      color: white;
+    }
+
+    .plan-card.recommended .choose-btn:hover {
+      background: var(--color-primary-dark);
+    }
+
+    /* ── Meals/day stepper ── */
+    .meals-picker {
+      margin: var(--space-2) var(--safe-area-x) var(--space-4);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      padding: var(--space-4);
+      border: 1px solid var(--divider);
+    }
+
+    .meals-picker-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      margin-bottom: var(--space-1);
+    }
+
+    .meals-picker-sub {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-4);
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+    }
+
+    .stepper-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border);
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 300;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .stepper-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .stepper-value-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stepper-value {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+      color: var(--color-primary);
+    }
+
+    .stepper-label {
+      font-size: var(--caption-size);
+      color: var(--text-muted);
+    }
+
+    /* ── Slider track visual ── */
+    .slider-track {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      margin-top: var(--space-3);
+      padding: 0 2px;
+    }
+
+    .slider-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--border);
+      flex-shrink: 0;
+    }
+
+    .slider-dot.filled {
+      background: var(--color-primary);
+    }
+
+    .slider-dot.current {
+      background: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.2);
+      width: 10px;
+      height: 10px;
+    }
+
+    /* ── Bottom nav ── */
+    .plans-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-1);
+    }
+
+    .nav-item.active {
+      color: var(--color-primary);
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- App bar -->
+    <div class="plans-appbar">
+      <h1>Choose Your Plan</h1>
+      <div class="info-icon" title="Plan details">i</div>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="plans-scroll">
+      <!-- Billing toggle -->
+      <div class="billing-toggle-wrap">
+        <span class="billing-label active">Monthly</span>
+        <div class="toggle-track" id="billingToggle">
+          <div class="toggle-thumb"></div>
+        </div>
+        <span class="billing-label">Annual</span>
+        <span class="save-badge">Save 20%</span>
+      </div>
+
+      <div class="plan-section-label">Select the plan that fits your needs</div>
+
+      <!-- Basic Plan -->
+      <div class="plan-card">
+        <div class="plan-header">
+          <div>
+            <div class="plan-name">Basic</div>
+            <div class="plan-desc">Perfect for individuals</div>
+          </div>
+          <div class="plan-price">
+            <div class="amount">&euro;49</div>
+            <div class="period">/month</div>
+          </div>
+        </div>
+        <ul class="plan-features">
+          <li><span class="check">&#10003;</span> 1 meal per day</li>
+          <li><span class="check">&#10003;</span> Standard delivery</li>
+          <li><span class="check">&#10003;</span> Access to 50+ meals</li>
+          <li><span class="check">&#10003;</span> Cancel anytime</li>
+          <li class="disabled"><span class="check">&#10005;</span> Priority support</li>
+          <li class="disabled"><span class="check">&#10005;</span> Custom meal plans</li>
+        </ul>
+        <button class="choose-btn">Choose Basic</button>
+      </div>
+
+      <!-- Premium Plan (recommended) -->
+      <div class="plan-card recommended">
+        <div class="recommended-badge">Recommended</div>
+        <div class="plan-header">
+          <div>
+            <div class="plan-name">Premium</div>
+            <div class="plan-desc">Best value for nutrition lovers</div>
+          </div>
+          <div class="plan-price">
+            <div class="amount">&euro;89</div>
+            <div class="period">/month</div>
+          </div>
+        </div>
+        <ul class="plan-features">
+          <li><span class="check">&#10003;</span> Up to 3 meals per day</li>
+          <li><span class="check">&#10003;</span> Free express delivery</li>
+          <li><span class="check">&#10003;</span> Full menu access (120+ meals)</li>
+          <li><span class="check">&#10003;</span> Priority support</li>
+          <li><span class="check">&#10003;</span> Custom meal plans</li>
+          <li class="disabled"><span class="check">&#10005;</span> Family sharing</li>
+        </ul>
+        <button class="choose-btn">Choose Premium</button>
+      </div>
+
+      <!-- Family Plan -->
+      <div class="plan-card">
+        <div class="plan-header">
+          <div>
+            <div class="plan-name">Family</div>
+            <div class="plan-desc">Feed the whole household</div>
+          </div>
+          <div class="plan-price">
+            <div class="amount">&euro;149</div>
+            <div class="period">/month</div>
+          </div>
+        </div>
+        <ul class="plan-features">
+          <li><span class="check">&#10003;</span> Up to 5 meals per day</li>
+          <li><span class="check">&#10003;</span> Free express delivery</li>
+          <li><span class="check">&#10003;</span> Full menu access (120+ meals)</li>
+          <li><span class="check">&#10003;</span> Priority support</li>
+          <li><span class="check">&#10003;</span> Custom meal plans</li>
+          <li><span class="check">&#10003;</span> Share with up to 4 accounts</li>
+        </ul>
+        <button class="choose-btn">Choose Family</button>
+      </div>
+
+      <!-- Meals/day picker -->
+      <div class="meals-picker">
+        <div class="meals-picker-title">Meals per day</div>
+        <div class="meals-picker-sub">Adjust your daily meal allowance</div>
+        <div class="stepper">
+          <div class="stepper-btn" id="stepperMinus">&#8722;</div>
+          <div class="stepper-value-wrap">
+            <div class="stepper-value" id="stepperValue">3</div>
+            <div class="stepper-label">meals/day</div>
+          </div>
+          <div class="stepper-btn" id="stepperPlus">&#43;</div>
+        </div>
+        <div class="slider-track" id="sliderTrack">
+          <div class="slider-dot filled"></div>
+          <div class="slider-dot filled"></div>
+          <div class="slider-dot current"></div>
+          <div class="slider-dot"></div>
+          <div class="slider-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom navigation -->
+    <div class="plans-nav">
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+        Home
+      </a>
+      <a class="nav-item active" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+        </svg>
+        Explore
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+          <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+          <line x1="9" y1="12" x2="15" y2="12"></line>
+          <line x1="9" y1="16" x2="15" y2="16"></line>
+        </svg>
+        Orders
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+        </svg>
+        Favorites
+      </a>
+      <a class="nav-item" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        Profile
+      </a>
+    </div>
+  </div>
+
+  <script>
+    // Billing toggle
+    const toggle = document.getElementById('billingToggle');
+    const labels = document.querySelectorAll('.billing-label');
+    toggle.addEventListener('click', () => {
+      toggle.classList.toggle('annual');
+      labels[0].classList.toggle('active');
+      labels[1].classList.toggle('active');
+    });
+
+    // Meals stepper
+    const stepperVal = document.getElementById('stepperValue');
+    const track = document.getElementById('sliderTrack');
+    let meals = 3;
+    const min = 1, max = 5;
+
+    function updateStepper() {
+      stepperVal.textContent = meals;
+      const dots = track.querySelectorAll('.slider-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.remove('filled', 'current');
+        if (i < meals) dot.classList.add('filled');
+        if (i === meals - 1) dot.classList.add('current');
+      });
+    }
+
+    document.getElementById('stepperMinus').addEventListener('click', () => {
+      if (meals > min) { meals--; updateStepper(); }
+    });
+
+    document.getElementById('stepperPlus').addEventListener('click', () => {
+      if (meals < max) { meals++; updateStepper(); }
+    });
+  </script>
+</body>
+</html>
