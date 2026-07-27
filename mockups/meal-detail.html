@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meal Detail — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      margin: 0;
+      background: var(--bg-dark);
+      font-family: var(--font-family);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Hero image ── */
+    .hero {
+      height: 320px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 50%, #81C784 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .hero-emoji {
+      font-size: 100px;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.15));
+    }
+
+    /* ── Overlay buttons ── */
+    .hero-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      pointer-events: none;
+    }
+
+    .hero-overlay button {
+      pointer-events: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      border: none;
+      background: rgba(255,255,255,0.9);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-s);
+    }
+
+    .hero-overlay button:hover {
+      background: rgba(255,255,255,1);
+    }
+
+    .btn-back {
+      position: absolute;
+      top: var(--safe-area-y);
+      left: var(--safe-area-x);
+    }
+
+    .btn-favorite {
+      position: absolute;
+      top: var(--safe-area-y);
+      right: var(--safe-area-x);
+    }
+
+    /* ── Scrollable content ── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-4) var(--safe-area-x) var(--space-10);
+    }
+
+    /* ── Title & price ── */
+    .meal-header {
+      margin-bottom: var(--space-4);
+    }
+
+    .meal-title {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+      line-height: var(--h1-line);
+      color: var(--text-primary);
+      margin: 0 0 var(--space-1);
+    }
+
+    .meal-price {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+      color: var(--color-primary);
+      margin: 0;
+    }
+
+    /* ── Macro badges row ── */
+    .macros-row {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-6);
+      flex-wrap: wrap;
+    }
+
+    .macro-badge {
+      flex: 1 1 0;
+      min-width: 0;
+      background: var(--bg-dark);
+      border-radius: var(--radius-m);
+      padding: var(--space-2) var(--space-1);
+      text-align: center;
+      border: 1px solid var(--divider);
+    }
+
+    .macro-badge .value {
+      display: block;
+      font-size: var(--body-size);
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .macro-badge .label {
+      display: block;
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    /* ── Section ── */
+    .section {
+      margin-bottom: var(--space-6);
+    }
+
+    .section-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+      margin: 0 0 var(--space-3);
+    }
+
+    /* ── Chip list ── */
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      background: #E8F5E9;
+      color: var(--color-primary-dark);
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+      border: 1px solid #C8E6C9;
+    }
+
+    /* ── Allergen tags ── */
+    .allergen-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      background: #FFF8E1;
+      color: #F57F17;
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+      border: 1px solid #FFE082;
+    }
+
+    /* ── Steppers ── */
+    .stepper-row {
+      display: flex;
+      gap: var(--space-3);
+      align-items: flex-start;
+    }
+
+    .stepper-group {
+      flex: 1;
+    }
+
+    .stepper-label {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-2);
+    }
+
+    .stepper-options {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .stepper-option {
+      flex: 1;
+      padding: var(--space-2) var(--space-1);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-m);
+      background: var(--bg-secondary);
+      text-align: center;
+      cursor: pointer;
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .stepper-option.active {
+      border-color: var(--color-primary);
+      background: #E8F5E9;
+      color: var(--color-primary-dark);
+      font-weight: 600;
+    }
+
+    .stepper-option:hover:not(.active) {
+      border-color: var(--color-primary-light);
+    }
+
+    /* ── Quantity stepper ── */
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-m);
+      padding: var(--space-1) 0;
+    }
+
+    .qty-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: var(--radius-full);
+      background: var(--bg-secondary);
+      color: var(--color-primary);
+      font-size: 20px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 var(--space-2);
+    }
+
+    .qty-btn:hover {
+      background: #E8F5E9;
+    }
+
+    .qty-value {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* ── Sticky bottom bar ── */
+    .bottom-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: var(--space-3) var(--safe-area-x);
+      padding-bottom: calc(var(--safe-area-y) + var(--space-3));
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+    }
+
+    .add-to-cart-btn {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: var(--radius-m);
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+      color: white;
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      box-shadow: var(--shadow-m);
+      transition: transform 0.1s ease;
+    }
+
+    .add-to-cart-btn:hover {
+      transform: scale(1.01);
+    }
+
+    .add-to-cart-btn:active {
+      transform: scale(0.99);
+    }
+
+    .cart-btn-icon {
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- ── Hero image ── -->
+    <div class="hero">
+      <span class="hero-emoji">🥗</span>
+      <div class="hero-overlay">
+        <button class="btn-back" aria-label="Go back">←</button>
+        <button class="btn-favorite" aria-label="Add to favorites">♡</button>
+      </div>
+    </div>
+
+    <!-- ── Scrollable content ── -->
+    <div class="content">
+      <!-- Meal header -->
+      <div class="meal-header">
+        <h1 class="meal-title">Grilled Chicken &amp; Quinoa Bowl</h1>
+        <p class="meal-price">€9.90</p>
+      </div>
+
+      <!-- Macro badges -->
+      <div class="macros-row">
+        <div class="macro-badge">
+          <span class="value">42g</span>
+          <span class="label">Protein</span>
+        </div>
+        <div class="macro-badge">
+          <span class="value">55g</span>
+          <span class="label">Carbs</span>
+        </div>
+        <div class="macro-badge">
+          <span class="value">12g</span>
+          <span class="label">Fat</span>
+        </div>
+        <div class="macro-badge">
+          <span class="value">520</span>
+          <span class="label">kcal</span>
+        </div>
+      </div>
+
+      <!-- Ingredients section -->
+      <div class="section">
+        <h2 class="section-title">Ingredients</h2>
+        <div class="chip-list">
+          <span class="chip">🍗 Grilled chicken breast</span>
+          <span class="chip">🌾 Quinoa</span>
+          <span class="chip">🥑 Avocado</span>
+          <span class="chip">🍅 Cherry tomatoes</span>
+          <span class="chip">🥬 Mixed greens</span>
+          <span class="chip">🧅 Red onion</span>
+          <span class="chip">🫒 Olive oil dressing</span>
+          <span class="chip">🌿 Fresh herbs</span>
+        </div>
+      </div>
+
+      <!-- Allergens section -->
+      <div class="section">
+        <h2 class="section-title">Allergens</h2>
+        <div class="chip-list">
+          <span class="allergen-tag">⚠️ Gluten-free</span>
+          <span class="allergen-tag">⚠️ Dairy-free</span>
+        </div>
+      </div>
+
+      <!-- Portion stepper -->
+      <div class="section">
+        <h2 class="section-title">Portion Size</h2>
+        <div class="stepper-options">
+          <div class="stepper-option active">Regular</div>
+          <div class="stepper-option">Large</div>
+        </div>
+      </div>
+
+      <!-- Quantity stepper -->
+      <div class="section">
+        <h2 class="section-title">Quantity</h2>
+        <div class="qty-stepper">
+          <button class="qty-btn" aria-label="Decrease quantity">−</button>
+          <span class="qty-value">1</span>
+          <button class="qty-btn" aria-label="Increase quantity">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Sticky bottom bar ── -->
+    <div class="bottom-bar">
+      <button class="add-to-cart-btn">
+        <span class="cart-btn-icon">🛒</span>
+        Add to cart · €9.90
+      </button>
+    </div>
+  </div>
+</body>
+</html>
