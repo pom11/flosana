@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flosana — Your Orders</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ── Page chrome ── */
+    .screen {
+      max-width: var(--viewport-width);
+      margin: 0 auto;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: calc(var(--nav-height) + 34px);
+    }
+
+    /* ── App bar ── */
+    .app-bar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-bar-title {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+    }
+    .app-bar-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+    }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: var(--appbar-height);
+      z-index: 99;
+    }
+    .tab {
+      flex: 1;
+      padding: var(--space-3) 0;
+      text-align: center;
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border: none;
+      background: none;
+      font-family: var(--font-family);
+      position: relative;
+      transition: color 0.2s ease;
+    }
+    .tab.active {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: var(--safe-area-x);
+      right: var(--safe-area-x);
+      height: 3px;
+      background: var(--color-primary);
+      border-radius: 3px 3px 0 0;
+    }
+
+    /* ── Tab content ── */
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    /* ── Order card ── */
+    .order-card {
+      background: var(--bg-secondary);
+      margin: var(--space-3) var(--safe-area-x);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-s);
+      overflow: hidden;
+    }
+    .order-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--divider);
+    }
+    .order-date {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+    .order-status {
+      font-size: var(--caption-size);
+      font-weight: var(--label-weight);
+      padding: 2px var(--space-2);
+      border-radius: var(--radius-xs);
+      letter-spacing: var(--label-tracking);
+    }
+    .status-delivered {
+      color: var(--color-success);
+      background: rgba(56, 142, 60, 0.1);
+    }
+    .status-shipped {
+      color: var(--color-secondary);
+      background: rgba(0, 137, 123, 0.1);
+    }
+    .status-preparing {
+      color: var(--color-warning);
+      background: rgba(249, 168, 37, 0.1);
+    }
+    .status-scheduled {
+      color: var(--color-accent);
+      background: rgba(255, 111, 0, 0.1);
+    }
+
+    /* ── Thumb row ── */
+    .order-thumbs {
+      display: flex;
+      gap: var(--space-1);
+      padding: var(--space-3) var(--space-4);
+    }
+    .order-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-s);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .thumb-green {
+      background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    }
+    .thumb-orange {
+      background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+    }
+    .thumb-blue {
+      background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+    }
+    .thumb-purple {
+      background: linear-gradient(135deg, #F3E5F5, #E1BEE7);
+    }
+    .thumb-yellow {
+      background: linear-gradient(135deg, #FFFDE7, #FFF9C4);
+    }
+    .thumb-red {
+      background: linear-gradient(135deg, #FFEBEE, #FFCDD2);
+    }
+
+    /* ── Order footer ── */
+    .order-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) var(--space-4);
+    }
+    .order-details {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .order-items-count {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+    .order-total {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .reorder-btn {
+      background: var(--color-primary);
+      color: var(--bg-secondary);
+      border: none;
+      border-radius: var(--radius-full);
+      padding: var(--space-2) var(--space-4);
+      font-family: var(--font-family);
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .reorder-btn:hover {
+      filter: brightness(0.92);
+    }
+
+    /* ── Upcoming empty state ── */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-16) var(--safe-area-x);
+      text-align: center;
+    }
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: var(--space-4);
+    }
+    .empty-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+    .empty-text {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      max-width: 260px;
+    }
+
+    /* ── Bottom navigation ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--viewport-width);
+      height: var(--nav-height);
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 200;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: var(--space-1) var(--space-3);
+      transition: color 0.2s ease;
+      background: none;
+      border: none;
+      font-family: var(--font-family);
+    }
+    .nav-item.active {
+      color: var(--color-primary);
+    }
+    .nav-icon {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .nav-label {
+      font-size: var(--caption-size);
+      font-weight: var(--caption-weight);
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+
+    <!-- App Bar -->
+    <div class="app-bar">
+      <button class="app-bar-btn">&#8592;</button>
+      <span class="app-bar-title">Your orders</span>
+      <div style="width: 38px;"></div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('past')">Past</button>
+      <button class="tab" onclick="switchTab('upcoming')">Upcoming</button>
+    </div>
+
+    <!-- Past Orders -->
+    <div class="tab-content active" id="tab-past">
+
+      <!-- Order 1 -->
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-date">July 25, 2024</span>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+        <div class="order-thumbs">
+          <div class="order-thumb thumb-green">🥗</div>
+          <div class="order-thumb thumb-orange">🍗</div>
+          <div class="order-thumb thumb-yellow">🍌</div>
+        </div>
+        <div class="order-footer">
+          <div class="order-details">
+            <span class="order-items-count">3 items</span>
+            <span class="order-total">$42.50</span>
+          </div>
+          <button class="reorder-btn">Reorder</button>
+        </div>
+      </div>
+
+      <!-- Order 2 -->
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-date">July 22, 2024</span>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+        <div class="order-thumbs">
+          <div class="order-thumb thumb-blue">🐟</div>
+          <div class="order-thumb thumb-green">🥦</div>
+        </div>
+        <div class="order-footer">
+          <div class="order-details">
+            <span class="order-items-count">2 items</span>
+            <span class="order-total">$28.90</span>
+          </div>
+          <button class="reorder-btn">Reorder</button>
+        </div>
+      </div>
+
+      <!-- Order 3 -->
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-date">July 18, 2024</span>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+        <div class="order-thumbs">
+          <div class="order-thumb thumb-purple">🍇</div>
+          <div class="order-thumb thumb-orange">🍊</div>
+          <div class="order-thumb thumb-red">🍎</div>
+          <div class="order-thumb thumb-green">🍏</div>
+        </div>
+        <div class="order-footer">
+          <div class="order-details">
+            <span class="order-items-count">4 items</span>
+            <span class="order-total">$35.20</span>
+          </div>
+          <button class="reorder-btn">Reorder</button>
+        </div>
+      </div>
+
+      <!-- Order 4 -->
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-date">July 15, 2024</span>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+        <div class="order-thumbs">
+          <div class="order-thumb thumb-yellow">🥑</div>
+          <div class="order-thumb thumb-orange">🌽</div>
+        </div>
+        <div class="order-footer">
+          <div class="order-details">
+            <span class="order-items-count">2 items</span>
+            <span class="order-total">$19.75</span>
+          </div>
+          <button class="reorder-btn">Reorder</button>
+        </div>
+      </div>
+
+      <!-- Order 5 -->
+      <div class="order-card">
+        <div class="order-header">
+          <span class="order-date">July 10, 2024</span>
+          <span class="order-status status-delivered">Delivered</span>
+        </div>
+        <div class="order-thumbs">
+          <div class="order-thumb thumb-green">🥬</div>
+          <div class="order-thumb thumb-blue">🐠</div>
+          <div class="order-thumb thumb-yellow">🍋</div>
+          <div class="order-thumb thumb-orange">🥕</div>
+          <div class="order-thumb thumb-red">🌶️</div>
+        </div>
+        <div class="order-footer">
+          <div class="order-details">
+            <span class="order-items-count">5 items</span>
+            <span class="order-total">$56.80</span>
+          </div>
+          <button class="reorder-btn">Reorder</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Upcoming Orders -->
+    <div class="tab-content" id="tab-upcoming">
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <div class="empty-title">No upcoming orders</div>
+        <div class="empty-text">When you schedule a delivery or subscription, it will show up here.</div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <button class="nav-item">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">Home</span>
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon">📋</span>
+        <span class="nav-label">Menu</span>
+      </button>
+      <button class="nav-item active">
+        <span class="nav-icon">📅</span>
+        <span class="nav-label">Plan</span>
+      </button>
+      <button class="nav-item">
+        <span class="nav-icon">👤</span>
+        <span class="nav-label">Profile</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    function switchTab(tabName) {
+      var tabs = document.querySelectorAll('.tab');
+      var contents = document.querySelectorAll('.tab-content');
+
+      tabs.forEach(function(tab) { tab.classList.remove('active'); });
+      contents.forEach(function(content) { content.classList.remove('active'); });
+
+      if (tabName === 'past') {
+        tabs[0].classList.add('active');
+        document.getElementById('tab-past').classList.add('active');
+      } else {
+        tabs[1].classList.add('active');
+        document.getElementById('tab-upcoming').classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>
