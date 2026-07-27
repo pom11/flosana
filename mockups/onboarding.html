@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Onboarding — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ── Onboarding page ── */
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Top nav bar ── */
+    .onboarding-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) var(--safe-area-x);
+      height: var(--appbar-height);
+      flex-shrink: 0;
+    }
+
+    .skip-btn {
+      background: none;
+      border: none;
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: var(--space-1) var(--space-2);
+    }
+
+    .skip-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .dot-indicators {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--border);
+      transition: background 0.2s ease, width 0.2s ease;
+    }
+
+    .dot.active {
+      background: var(--color-primary);
+      width: 20px;
+    }
+
+    .top-spacer {
+      width: 48px;
+    }
+
+    /* ── Stacked slides area ── */
+    .slides-area {
+      flex: 1;
+      padding: 0 var(--safe-area-x);
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .slide {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: var(--space-4) 0;
+      gap: var(--space-3);
+    }
+
+    .slide-placeholder {
+      width: 200px;
+      height: 140px;
+      border-radius: var(--radius-m);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .slide-placeholder svg {
+      opacity: 0.6;
+    }
+
+    .slide-title {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+      line-height: var(--h2-line);
+      color: var(--text-primary);
+    }
+
+    .slide-description {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      line-height: var(--body-small-line);
+      max-width: 280px;
+    }
+
+    /* ── Arrow between slides ── */
+    .slide-arrow {
+      text-align: center;
+      padding: 0;
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* ── Slide depth effect ── */
+    .slide:nth-child(1) {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .slide:nth-child(3) {
+      opacity: 0.75;
+      transform: scale(0.97);
+    }
+
+    .slide:nth-child(5) {
+      opacity: 0.5;
+      transform: scale(0.94);
+    }
+
+    /* ── Next button between slides ── */
+    .next-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      background: none;
+      border: none;
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--color-primary);
+      cursor: pointer;
+      padding: var(--space-2) var(--space-4);
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+
+    .next-btn:hover {
+      filter: brightness(0.9);
+    }
+
+    .next-btn svg {
+      transition: transform 0.15s ease;
+    }
+
+    .next-btn:hover svg {
+      transform: translateX(2px);
+    }
+
+    /* ── Bottom CTA area ── */
+    .bottom-cta {
+      padding: var(--space-4) var(--safe-area-x) var(--space-6);
+      flex-shrink: 0;
+    }
+
+    .bottom-cta .btn {
+      height: 48px;
+      font-size: var(--h3-size);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Top navigation -->
+    <div class="onboarding-top">
+      <button class="skip-btn">Skip</button>
+      <div class="dot-indicators">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <div class="top-spacer"></div>
+    </div>
+
+    <!-- Stacked slides -->
+    <div class="slides-area">
+      <!-- Slide 1 (front) -->
+      <div class="slide">
+        <div class="slide-placeholder" style="background: linear-gradient(135deg, #a8e6a1 0%, #4CAF50 100%);">
+          <!-- Food icon placeholder -->
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <path d="M12 36C12 36 8 30 8 22C8 15.373 13.373 10 20 10C26.627 10 32 15.373 32 22C32 30 28 36 28 36" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M24 36C24 36 20 30 20 22C20 16.477 24.477 12 30 12C35.523 12 40 16.477 40 22C40 30 36 36 36 36" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="20" cy="22" r="3" fill="white" opacity="0.8"/>
+            <circle cx="30" cy="22" r="3" fill="white" opacity="0.8"/>
+          </svg>
+        </div>
+        <h1 class="slide-title">Fresh Meals, Made Simple</h1>
+        <p class="slide-description">Weekly subscriptions tailored to your goals</p>
+      </div>
+
+      <!-- Arrow between slide 1 and 2 -->
+      <div class="slide-arrow">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 5V19M12 19L19 12M12 19L5 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Slide 2 (middle) -->
+      <div class="slide">
+        <div class="slide-placeholder" style="background: linear-gradient(135deg, #ffcc80 0%, #FF6F00 100%);">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <rect x="10" y="8" width="28" height="32" rx="4" stroke="white" stroke-width="2.5"/>
+            <path d="M18 20H30" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18 26H26" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18 32H24" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="32" cy="32" r="6" stroke="white" stroke-width="2"/>
+            <path d="M30 30L34 34" stroke="white" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 class="slide-title">Macro Tracking Built-In</h2>
+        <p class="slide-description">Track protein, carbs &amp; calories for every meal</p>
+      </div>
+
+      <!-- Arrow between slide 2 and 3 -->
+      <div class="slide-arrow">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 5V19M12 19L19 12M12 19L5 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <!-- Slide 3 (back) -->
+      <div class="slide">
+        <div class="slide-placeholder" style="background: linear-gradient(135deg, #80deea 0%, #00897B 100%);">
+          <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+            <path d="M24 4L24 4C24 4 12 14 12 24C12 30.627 17.373 36 24 36C30.627 36 36 30.627 36 24C36 14 24 4 24 4Z" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="24" cy="24" r="5" stroke="white" stroke-width="2"/>
+          </svg>
+        </div>
+        <h3 class="slide-title">Deliver or Pickup in Tenerife</h3>
+        <p class="slide-description">Choose delivery or pick up at our restaurant</p>
+      </div>
+    </div>
+
+    <!-- Next button (visible on first slide) -->
+    <button class="next-btn">
+      Next
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <path d="M7 4L13 10L7 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <!-- Bottom CTA -->
+    <div class="bottom-cta">
+      <button class="btn btn-primary btn-full">Get Started</button>
+    </div>
+  </div>
+</body>
+</html>
