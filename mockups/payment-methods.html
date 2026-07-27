@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flosana — Payment Methods</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ── Page chrome ── */
+    .screen {
+      max-width: var(--viewport-width);
+      margin: 0 auto;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* ── App bar (payment-methods has no bottom nav) ── */
+    .app-bar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-bar-title {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+    }
+    .app-bar-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+    }
+
+    /* ── Section spacing ── */
+    .page-section {
+      padding: var(--space-6) var(--safe-area-x);
+    }
+    .page-section + .page-section {
+      border-top: 1px solid var(--divider);
+    }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: var(--body-small-size);
+      font-weight: var(--label-weight);
+      color: var(--text-secondary);
+      text-transform: var(--label-case);
+      letter-spacing: var(--label-tracking);
+      margin-bottom: var(--space-3);
+    }
+
+    /* ── Saved card row ── */
+    .card-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      padding: var(--space-4);
+      margin-bottom: var(--space-3);
+      box-shadow: var(--shadow-s);
+      position: relative;
+    }
+    .card-row .radio {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-full);
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .card-row .radio.checked {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+    }
+    .card-row .radio.checked::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: var(--radius-full);
+      background: var(--bg-secondary);
+    }
+    .card-visual {
+      flex: 1;
+      min-width: 0;
+    }
+    .card-bank {
+      font-size: var(--body-size);
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+    .card-number {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+    .card-edit {
+      background: none;
+      border: none;
+      color: var(--color-primary);
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      cursor: pointer;
+      padding: var(--space-2);
+      flex-shrink: 0;
+    }
+    .default-badge {
+      position: absolute;
+      top: var(--space-2);
+      right: var(--space-4);
+    }
+
+    /* ── Card icon placeholder ── */
+    .card-icon {
+      width: 44px;
+      height: 30px;
+      border-radius: var(--radius-xs);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bg-secondary);
+    }
+    .visa-bg {
+      background: linear-gradient(135deg, #1A1F71 60%, #2B3990);
+    }
+    .mc-bg {
+      background: linear-gradient(135deg, #EB001B 50%, #F79E1B 50%);
+    }
+
+    /* ── Apple Pay / Google Pay row ── */
+    .wallet-row {
+      display: flex;
+      gap: var(--space-3);
+    }
+    .wallet-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-4);
+      border-radius: var(--radius-m);
+      border: 1.5px solid var(--border);
+      background: var(--bg-secondary);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .wallet-btn:hover { filter: brightness(0.95); }
+    .wallet-btn .wallet-icon { font-size: 24px; }
+
+    /* ── Expandable form ── */
+    .expand-section {
+      border-top: 1px solid var(--divider);
+      padding: var(--space-4) 0;
+    }
+    .expand-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: none;
+      border: none;
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--color-primary);
+      cursor: pointer;
+      padding: 0;
+    }
+    .expand-toggle .chevron {
+      transition: transform 0.2s ease;
+      font-size: 18px;
+    }
+    .expand-toggle.open .chevron {
+      transform: rotate(180deg);
+    }
+    .expand-content {
+      margin-top: var(--space-4);
+      display: none;
+    }
+    .expand-content.open {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: var(--space-4);
+    }
+    .form-label {
+      display: block;
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-1);
+    }
+    .form-input {
+      width: 100%;
+      padding: var(--space-2) var(--space-3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-s);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      color: var(--text-primary);
+      background: var(--bg-secondary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .form-input:focus {
+      border-color: var(--color-primary);
+    }
+    .form-row {
+      display: flex;
+      gap: var(--space-3);
+    }
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    /* ── Save button area ── */
+    .save-area {
+      padding: var(--space-6) var(--safe-area-x);
+      padding-bottom: calc(var(--space-6) + 20px);
+    }
+    .save-btn {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      background: var(--color-primary);
+      color: var(--bg-secondary);
+      border: none;
+      border-radius: var(--radius-full);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .save-btn:hover { filter: brightness(0.92); }
+
+    /* ── Bottom padding for safe area ── */
+    .bottom-safe { height: 24px; }
+
+    /* ── Divider label ── */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-6) 0;
+      color: var(--text-muted);
+      font-size: var(--body-small-size);
+    }
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+
+    <!-- App Bar -->
+    <div class="app-bar">
+      <button class="app-bar-btn">&#8592;</button>
+      <span class="app-bar-title">Payment methods</span>
+      <button class="app-bar-btn">&#8942;</button>
+    </div>
+
+    <!-- Saved Cards Section -->
+    <div class="page-section">
+      <div class="section-title">Saved Cards</div>
+
+      <!-- Visa card (default) -->
+      <div class="card-row">
+        <div class="radio checked"></div>
+        <div class="card-icon visa-bg">VISA</div>
+        <div class="card-visual">
+          <div class="card-bank">Visa</div>
+          <div class="card-number">•••• 4242</div>
+        </div>
+        <button class="card-edit">Edit</button>
+        <div class="badge badge-primary default-badge">Default</div>
+      </div>
+
+      <!-- Mastercard card -->
+      <div class="card-row">
+        <div class="radio"></div>
+        <div class="card-icon mc-bg">MC</div>
+        <div class="card-visual">
+          <div class="card-bank">Mastercard</div>
+          <div class="card-number">•••• 8888</div>
+        </div>
+        <button class="card-edit">Edit</button>
+      </div>
+    </div>
+
+    <!-- Wallets Section -->
+    <div class="page-section">
+      <div class="section-title">Quick Pay</div>
+      <div class="wallet-row">
+        <button class="wallet-btn">
+          <span class="wallet-icon">&#63743;</span>
+          Apple Pay
+        </button>
+        <button class="wallet-btn">
+          <span class="wallet-icon">G</span>
+          Google Pay
+        </button>
+      </div>
+    </div>
+
+    <!-- Add Card Section -->
+    <div class="page-section">
+      <div class="expand-section">
+        <button class="expand-toggle" id="addCardToggle" onclick="toggleAddCard()">
+          <span>+ Add card</span>
+          <span class="chevron">&#9662;</span>
+        </button>
+        <div class="expand-content" id="addCardContent">
+          <div class="form-group">
+            <label class="form-label">Card number</label>
+            <input class="form-input" type="text" placeholder="1234 5678 9012 3456" inputmode="numeric">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Expiry</label>
+              <input class="form-input" type="text" placeholder="MM/YY" inputmode="numeric">
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVC</label>
+              <input class="form-input" type="text" placeholder="123" inputmode="numeric">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Name on card</label>
+            <input class="form-input" type="text" placeholder="Full name">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Save Button -->
+    <div class="save-area">
+      <button class="save-btn">Save</button>
+    </div>
+
+    <div class="bottom-safe"></div>
+
+  </div>
+
+  <script>
+    function toggleAddCard() {
+      var btn = document.getElementById('addCardToggle');
+      var content = document.getElementById('addCardContent');
+      btn.classList.toggle('open');
+      content.classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

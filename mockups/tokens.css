@@ -1,0 +1,416 @@
+/* ============================================
+   Flosana Design System — tokens.css
+   ============================================
+   CSS custom properties for the Flosana food
+   delivery app. Every screen imports this file
+   first via <link rel="stylesheet" href="tokens.css">.
+
+   Flutter mapping:
+     Colors    → ThemeData.colorScheme
+     Spacing   → ThemeData.padding / SizedBox
+     Radii     → ThemeData.cardTheme.shape / RoundedRectangleBorder
+     Typography → ThemeData.textTheme
+     Shadows   → ThemeData.cardTheme.elevation
+   ============================================ */
+
+:root {
+  /* ── Brand Colors ── */
+  --color-primary:       #2E7D32;
+  --color-primary-light:  #4CAF50;
+  --color-primary-dark:   #1B5E20;
+  --color-accent:         #FF6F00;
+  --color-secondary:      #00897B;
+  --color-success:        #388E3C;
+  --color-warning:        #F9A825;
+  --color-error:          #D32F2F;
+
+  /* ── Neutrals ── */
+  --text-primary:         #212121;
+  --text-secondary:       #757575;
+  --text-muted:           #BDBDBD;
+  --bg-primary:           #FAFAFA;
+  --bg-secondary:         #FFFFFF;
+  --bg-dark:              #F5F5F5;
+  --border:               #E0E0E0;
+  --divider:              #EEEEEE;
+
+  /* ── Spacing Scale (4px base) ── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ── Typography Scale ── */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --display-size:     32px;
+  --display-weight:   700;
+  --display-line:     1.2;
+
+  --h1-size:          24px;
+  --h1-weight:        700;
+  --h1-line:          1.3;
+
+  --h2-size:          20px;
+  --h2-weight:        600;
+  --h2-line:          1.3;
+
+  --h3-size:          18px;
+  --h3-weight:        600;
+  --h3-line:          1.4;
+
+  --body-size:        16px;
+  --body-weight:      400;
+  --body-line:        1.5;
+
+  --body-small-size:  14px;
+  --body-small-weight: 400;
+  --body-small-line:  1.5;
+
+  --caption-size:     12px;
+  --caption-weight:   400;
+  --caption-line:     1.4;
+
+  --label-size:       11px;
+  --label-weight:     500;
+  --label-line:       1.4;
+  --label-case:       uppercase;
+  --label-tracking:   0.5px;
+
+  /* ── Border Radii ── */
+  --radius-xs: 4px;
+  --radius-s:  8px;
+  --radius-m:  12px;
+  --radius-l:  16px;
+  --radius-xl: 24px;
+  --radius-full: 999px;
+
+  /* ── Shadows ── */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-s:  0 2px 8px rgba(0, 0, 0, 0.08);
+  --shadow-m:  0 4px 16px rgba(0, 0, 0, 0.1);
+  --shadow-l:  0 8px 32px rgba(0, 0, 0, 0.12);
+
+  /* ── Layout ── */
+  --viewport-width:  390px;
+  --safe-area-x:     16px;
+  --nav-height:      56px;
+  --appbar-height:   56px;
+}
+
+/* ── Global reset ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  line-height: var(--body-line);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Typography shortcuts ── */
+.display {
+  font-size: var(--display-size);
+  font-weight: var(--display-weight);
+  line-height: var(--display-line);
+}
+
+.h1 {
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  line-height: var(--h1-line);
+}
+
+.h2 {
+  font-size: var(--h2-size);
+  font-weight: var(--h2-weight);
+  line-height: var(--h2-line);
+}
+
+.h3 {
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
+  line-height: var(--h3-line);
+}
+
+.body-small {
+  font-size: var(--body-small-size);
+  font-weight: var(--body-small-weight);
+  line-height: var(--body-small-line);
+}
+
+.caption {
+  font-size: var(--caption-size);
+  font-weight: var(--caption-weight);
+  line-height: var(--caption-line);
+}
+
+.label {
+  font-size: var(--label-size);
+  font-weight: var(--label-weight);
+  line-height: var(--label-line);
+  text-transform: var(--label-case);
+  letter-spacing: var(--label-tracking);
+}
+
+/* ── Mobile container ── */
+.mobile-container {
+  max-width: var(--viewport-width);
+  margin: 0 auto;
+  padding-left: var(--safe-area-x);
+  padding-right: var(--safe-area-x);
+  background: var(--bg-secondary);
+  min-height: 100vh;
+}
+
+/* ── App bar ── */
+.app-bar {
+  height: var(--appbar-height);
+  display: flex;
+  align-items: center;
+  padding-left: var(--safe-area-x);
+  padding-right: var(--safe-area-x);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--divider);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* ── Bottom nav ── */
+.bottom-nav {
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--divider);
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--viewport-width);
+  z-index: 100;
+}
+
+.bottom-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 500;
+  cursor: pointer;
+  padding: var(--space-1);
+}
+
+.bottom-nav-item.active {
+  color: var(--color-primary);
+}
+
+.bottom-nav-item .icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+  text-decoration: none;
+}
+
+.btn:hover {
+  filter: brightness(0.95);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--bg-secondary);
+}
+
+.btn-accent {
+  background: var(--color-accent);
+  color: var(--bg-secondary);
+}
+
+.btn-secondary {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text-primary);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+.btn-small {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--body-small-size);
+}
+
+/* ── Card ── */
+.card {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-m);
+  box-shadow: var(--shadow-s);
+  overflow: hidden;
+}
+
+.card-elevated {
+  box-shadow: var(--shadow-m);
+}
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-full);
+  font-size: var(--caption-size);
+  font-weight: 600;
+}
+
+.badge-primary {
+  background: rgba(46, 125, 50, 0.1);
+  color: var(--color-primary);
+}
+
+.badge-accent {
+  background: rgba(255, 111, 0, 0.1);
+  color: var(--color-accent);
+}
+
+.badge-secondary {
+  background: rgba(0, 137, 123, 0.1);
+  color: var(--color-secondary);
+}
+
+.badge-success {
+  background: rgba(56, 142, 60, 0.1);
+  color: var(--color-success);
+}
+
+.badge-warning {
+  background: rgba(249, 168, 37, 0.15);
+  color: #7a5900;
+}
+
+.badge-error {
+  background: rgba(211, 47, 47, 0.1);
+  color: var(--color-error);
+}
+
+/* ── Avatar / placeholder image ── */
+.avatar {
+  border-radius: var(--radius-full);
+  background: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* ── Divider ── */
+.divider {
+  height: 1px;
+  background: var(--divider);
+}
+
+/* ── Chip ── */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-s);
+  font-size: var(--body-small-size);
+  font-weight: 500;
+  background: var(--bg-dark);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.chip-active {
+  background: rgba(46, 125, 50, 0.08);
+  color: var(--color-primary);
+  border-color: rgba(46, 125, 50, 0.25);
+}
+
+/* ── Input ── */
+.input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-s);
+  font-family: var(--font-family);
+  font-size: var(--body-size);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.input:focus {
+  border-color: var(--color-primary);
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ── Utility ── */
+.text-primary { color: var(--color-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.text-accent { color: var(--color-accent); }
+.text-error { color: var(--color-error); }
+
+.bg-primary { background: var(--color-primary); color: var(--bg-secondary); }
+.bg-accent { background: var(--color-accent); color: var(--bg-secondary); }
+
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: var(--space-1); }
+.gap-2 { gap: var(--space-2); }
+.gap-3 { gap: var(--space-3); }
+.gap-4 { gap: var(--space-4); }
+.w-full { width: 100%; }
