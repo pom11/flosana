@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-primary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .home-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .flo-logo {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .flo-logo .leaf {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    .appbar-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .bell-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: var(--space-1);
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .bell-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .bell-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 8px;
+      height: 8px;
+      background: var(--color-error);
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--bg-secondary);
+    }
+
+    .avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: linear-gradient(135deg, var(--color-primary-light), var(--color-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* ── Scrollable content ── */
+    .home-content {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: calc(var(--nav-height) + var(--space-6));
+    }
+
+    /* ── Welcome banner ── */
+    .welcome-banner {
+      padding: var(--space-6) var(--safe-area-x) var(--space-4);
+    }
+
+    .welcome-greeting {
+      font-size: var(--display-size);
+      font-weight: var(--display-weight);
+      line-height: var(--display-line);
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .welcome-date {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    /* ── Subscription card ── */
+    .subscription-card {
+      margin: 0 var(--safe-area-x) var(--space-4);
+      background: linear-gradient(135deg, #2E7D32, #43A047);
+      border-radius: var(--radius-m);
+      padding: var(--space-4) var(--space-4);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .subscription-card::after {
+      content: '';
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 100px;
+      height: 100px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+    }
+
+    .subscription-card::before {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      right: 40px;
+      width: 70px;
+      height: 70px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 50%;
+    }
+
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-2);
+    }
+
+    .sub-label {
+      font-size: var(--caption-size);
+      font-weight: var(--caption-weight);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.85;
+    }
+
+    .sub-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px var(--space-2);
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-full);
+      font-size: var(--caption-size);
+      font-weight: 600;
+    }
+
+    .sub-status-dot {
+      width: 6px;
+      height: 6px;
+      background: #A5D6A7;
+      border-radius: 50%;
+    }
+
+    .sub-plan {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+      margin-bottom: var(--space-1);
+    }
+
+    .sub-delivery {
+      font-size: var(--body-small-size);
+      opacity: 0.9;
+    }
+
+    .sub-delivery strong {
+      font-weight: 600;
+    }
+
+    /* ── Macro summary bar ── */
+    .macro-bar {
+      display: flex;
+      gap: var(--space-2);
+      padding: 0 var(--safe-area-x);
+      margin-bottom: var(--space-6);
+    }
+
+    .macro-chip {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-3) var(--space-1);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .macro-ring {
+      position: relative;
+      width: 40px;
+      height: 40px;
+    }
+
+    .macro-ring svg {
+      width: 40px;
+      height: 40px;
+      transform: rotate(-90deg);
+    }
+
+    .macro-ring .bg {
+      fill: none;
+      stroke: var(--bg-dark);
+      stroke-width: 4;
+    }
+
+    .macro-ring .fill {
+      fill: none;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 100.53;
+      transition: stroke-dashoffset 0.3s ease;
+    }
+
+    .macro-ring .fill.protein { stroke: #1976D2; stroke-dashoffset: 30; }
+    .macro-ring .fill.carbs   { stroke: #F9A825; stroke-dashoffset: 50; }
+    .macro-ring .fill.fat     { stroke: #7B1FA2; stroke-dashoffset: 40; }
+    .macro-ring .fill.kcal    { stroke: #FF6F00; stroke-dashoffset: 20; }
+
+    .macro-ring .value {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .macro-name {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .macro-amount {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ── Section headers ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--safe-area-x);
+      margin-bottom: var(--space-3);
+    }
+
+    .section-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+    }
+
+    .section-link {
+      font-size: var(--body-small-size);
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .section-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Today's Meals (horizontal scroll) ── */
+    .meals-scroll {
+      display: flex;
+      gap: var(--space-3);
+      padding: 0 var(--safe-area-x);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: var(--space-6);
+    }
+
+    .meals-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .meal-card {
+      min-width: 170px;
+      scroll-snap-align: start;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-s);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .meal-image {
+      width: 100%;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .meal-image.breakfast {
+      background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+    }
+
+    .meal-image.lunch {
+      background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    }
+
+    .meal-image.dinner {
+      background: linear-gradient(135deg, #E3F2FD, #BBDEFB);
+    }
+
+    .meal-image .meal-emoji {
+      font-size: 42px;
+      line-height: 1;
+    }
+
+    .meal-time-badge {
+      position: absolute;
+      top: var(--space-2);
+      left: var(--space-2);
+      padding: 2px var(--space-2);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(4px);
+      border-radius: var(--radius-full);
+      font-size: var(--caption-size);
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .meal-info {
+      padding: var(--space-3);
+    }
+
+    .meal-name {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .meal-meta {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+    }
+
+    .meal-cal {
+      font-weight: 600;
+      color: var(--color-accent);
+    }
+
+    /* ── Upcoming Deliveries ── */
+    .deliveries-section {
+      padding: 0 var(--safe-area-x);
+      margin-bottom: var(--space-4);
+    }
+
+    .delivery-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .delivery-item:last-child {
+      border-bottom: none;
+    }
+
+    .delivery-date-box {
+      width: 48px;
+      height: 48px;
+      background: var(--bg-dark);
+      border-radius: var(--radius-s);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .delivery-date-box .day {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--color-primary);
+      line-height: 1;
+    }
+
+    .delivery-date-box .month {
+      font-size: var(--caption-size);
+      font-weight: var(--caption-weight);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .delivery-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .delivery-plan {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1px;
+    }
+
+    .delivery-address {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .delivery-status {
+      flex-shrink: 0;
+    }
+
+    /* ── Bottom nav ── */
+    .bottom-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-1);
+      background: none;
+      border: none;
+      font-family: var(--font-family);
+    }
+
+    .bottom-nav-item.active {
+      color: var(--color-primary);
+    }
+
+    .bottom-nav-item .icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- App bar: Flo logo (left), notification bell + avatar (right) -->
+    <div class="home-appbar">
+      <div class="flo-logo">
+        <span class="leaf">&#x1F343;</span>
+        Flo
+      </div>
+      <div class="appbar-actions">
+        <button class="bell-btn" aria-label="Notifications">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M18 8C18 6.4087 17.3679 4.88258 16.2426 3.75736C15.1174 2.63214 13.5913 2 12 2C10.4087 2 8.88258 2.63214 7.75736 3.75736C6.63214 4.88258 6 6.4087 6 8C6 15 3 17 3 17H21C21 17 18 15 18 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13.73 21C13.5542 21.3031 13.3019 21.5547 12.9982 21.7295C12.6946 21.9044 12.3504 21.9965 12 21.9965C11.6496 21.9965 11.3054 21.9044 11.0018 21.7295C10.6982 21.5547 10.4458 21.3031 10.27 21" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="bell-badge"></span>
+        </button>
+        <div class="avatar-sm" aria-label="Profile">M</div>
+      </div>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="home-content">
+      <!-- Welcome banner -->
+      <div class="welcome-banner">
+        <h1 class="welcome-greeting">Good morning, Maria! <span style="font-size: 30px;">&#x1F44B;</span></h1>
+        <p class="welcome-date">Tuesday, June 10, 2025</p>
+      </div>
+
+      <!-- Active subscription card -->
+      <div class="subscription-card">
+        <div class="sub-header">
+          <span class="sub-label">Active Plan</span>
+          <span class="sub-status"><span class="sub-status-dot"></span> Active</span>
+        </div>
+        <div class="sub-plan">Your Healthy Plan</div>
+        <div class="sub-delivery">Next delivery: <strong>Fri, Jun 15</strong></div>
+      </div>
+
+      <!-- Macro summary bar (4 chips with progress rings) -->
+      <div class="macro-bar">
+        <!-- Protein -->
+        <div class="macro-chip">
+          <div class="macro-ring">
+            <svg viewBox="0 0 36 36">
+              <circle class="bg" cx="18" cy="18" r="16"/>
+              <circle class="fill protein" cx="18" cy="18" r="16"/>
+            </svg>
+            <span class="value">70%</span>
+          </div>
+          <span class="macro-name">Protein</span>
+          <span class="macro-amount">84g / 120g</span>
+        </div>
+        <!-- Carbs -->
+        <div class="macro-chip">
+          <div class="macro-ring">
+            <svg viewBox="0 0 36 36">
+              <circle class="bg" cx="18" cy="18" r="16"/>
+              <circle class="fill carbs" cx="18" cy="18" r="16"/>
+            </svg>
+            <span class="value">50%</span>
+          </div>
+          <span class="macro-name">Carbs</span>
+          <span class="macro-amount">145g / 290g</span>
+        </div>
+        <!-- Fat -->
+        <div class="macro-chip">
+          <div class="macro-ring">
+            <svg viewBox="0 0 36 36">
+              <circle class="bg" cx="18" cy="18" r="16"/>
+              <circle class="fill fat" cx="18" cy="18" r="16"/>
+            </svg>
+            <span class="value">60%</span>
+          </div>
+          <span class="macro-name">Fat</span>
+          <span class="macro-amount">36g / 60g</span>
+        </div>
+        <!-- Kcal -->
+        <div class="macro-chip">
+          <div class="macro-ring">
+            <svg viewBox="0 0 36 36">
+              <circle class="bg" cx="18" cy="18" r="16"/>
+              <circle class="fill kcal" cx="18" cy="18" r="16"/>
+            </svg>
+            <span class="value">80%</span>
+          </div>
+          <span class="macro-name">Kcal</span>
+          <span class="macro-amount">1,520 / 1,900</span>
+        </div>
+      </div>
+
+      <!-- Today's Meals section -->
+      <div class="section-header">
+        <h2 class="section-title">Today's Meals</h2>
+        <a class="section-link" href="#">See All</a>
+      </div>
+
+      <div class="meals-scroll">
+        <!-- Breakfast -->
+        <div class="meal-card">
+          <div class="meal-image breakfast">
+            <span class="meal-emoji">&#x1F373;</span>
+            <span class="meal-time-badge">7:30 AM</span>
+          </div>
+          <div class="meal-info">
+            <div class="meal-name">Avena con Frutas</div>
+            <div class="meal-meta"><span class="meal-cal">320 kcal</span> &#8226; 25g protein</div>
+          </div>
+        </div>
+
+        <!-- Lunch -->
+        <div class="meal-card">
+          <div class="meal-image lunch">
+            <span class="meal-emoji">&#x1F957;</span>
+            <span class="meal-time-badge">1:00 PM</span>
+          </div>
+          <div class="meal-info">
+            <div class="meal-name">Poke Bowl Salmón</div>
+            <div class="meal-meta"><span class="meal-cal">480 kcal</span> &#8226; 38g protein</div>
+          </div>
+        </div>
+
+        <!-- Dinner -->
+        <div class="meal-card">
+          <div class="meal-image dinner">
+            <span class="meal-emoji">&#x1F356;</span>
+            <span class="meal-time-badge">7:30 PM</span>
+          </div>
+          <div class="meal-info">
+            <div class="meal-name">Pollo al Horno</div>
+            <div class="meal-meta"><span class="meal-cal">540 kcal</span> &#8226; 42g protein</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Deliveries section -->
+      <div class="section-header">
+        <h2 class="section-title">Upcoming Deliveries</h2>
+        <a class="section-link" href="#">Manage</a>
+      </div>
+
+      <div class="deliveries-section">
+        <!-- Delivery 1 -->
+        <div class="delivery-item">
+          <div class="delivery-date-box">
+            <span class="day">15</span>
+            <span class="month">Jun</span>
+          </div>
+          <div class="delivery-details">
+            <div class="delivery-plan">Healthy Plan &#8226; 14 meals</div>
+            <div class="delivery-address">C/ del Oromar 45, Santa Cruz de Tenerife</div>
+          </div>
+          <div class="delivery-status">
+            <span class="badge badge-success">On Track</span>
+          </div>
+        </div>
+
+        <!-- Delivery 2 -->
+        <div class="delivery-item">
+          <div class="delivery-date-box">
+            <span class="day">22</span>
+            <span class="month">Jun</span>
+          </div>
+          <div class="delivery-details">
+            <div class="delivery-plan">Healthy Plan &#8226; 14 meals</div>
+            <div class="delivery-address">C/ del Oromar 45, Santa Cruz de Tenerife</div>
+          </div>
+          <div class="delivery-status">
+            <span class="badge badge-secondary">Scheduled</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom nav (5 items, Home active) -->
+    <div class="bottom-nav">
+      <button class="bottom-nav-item active">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 3L4 9V21H9V14H15V21H20V9L12 3Z"/>
+        </svg>
+        Home
+      </button>
+      <button class="bottom-nav-item">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <circle cx="11" cy="11" r="7"/>
+          <path d="M16 16L21 21" stroke-linecap="round"/>
+        </svg>
+        Explore
+      </button>
+      <button class="bottom-nav-item">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M6 4H18C19.1046 4 20 4.89543 20 6V18C20 19.1046 19.1046 20 18 20H6C4.89543 20 4 19.1046 4 18V6C4 4.89543 4.89543 4 6 4Z"/>
+          <path d="M4 10H20"/>
+          <path d="M9 4V10"/>
+          <path d="M15 4V10"/>
+        </svg>
+        Orders
+      </button>
+      <button class="bottom-nav-item">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z"/>
+        </svg>
+        Favorites
+      </button>
+      <button class="bottom-nav-item">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        Profile
+      </button>
+    </div>
+  </div>
+</body>
+</html>
