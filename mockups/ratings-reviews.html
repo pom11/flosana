@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ratings & Reviews — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ── Page layout ── */
+    .page-content {
+      padding-bottom: calc(var(--nav-height) + var(--space-8));
+    }
+
+    /* ── Section headers ── */
+    .section {
+      margin-top: var(--space-6);
+    }
+
+    .section-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      margin-bottom: var(--space-3);
+    }
+
+    /* ── Review card ── */
+    .review-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-s);
+      margin-bottom: var(--space-3);
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-2);
+    }
+
+    .review-meal {
+      font-size: var(--body-size);
+      font-weight: 600;
+    }
+
+    .review-edit {
+      font-size: var(--body-small-size);
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-left: var(--space-2);
+    }
+
+    .review-edit:hover {
+      text-decoration: underline;
+    }
+
+    .review-stars {
+      font-size: 16px;
+      letter-spacing: 1px;
+      margin-bottom: var(--space-2);
+    }
+
+    .review-stars .filled {
+      color: var(--color-warning);
+    }
+
+    .review-stars .empty {
+      color: var(--text-muted);
+    }
+
+    .review-text {
+      font-size: var(--body-small-size);
+      line-height: var(--body-line);
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+
+    .review-date {
+      font-size: var(--caption-size);
+      color: var(--text-muted);
+    }
+
+    /* ── Write review card ── */
+    .write-review-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-s);
+    }
+
+    .write-review-heading {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      margin-bottom: var(--space-4);
+    }
+
+    .meal-preview {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      background: var(--bg-dark);
+      border-radius: var(--radius-s);
+      margin-bottom: var(--space-4);
+    }
+
+    .meal-preview-image {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-s);
+      background: linear-gradient(135deg, #a8e6cf, #88d8b0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .meal-preview-info {
+      flex: 1;
+    }
+
+    .meal-preview-name {
+      font-size: var(--body-size);
+      font-weight: 600;
+    }
+
+    .meal-preview-sub {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    /* ── Star rating selector ── */
+    .star-rating-selector {
+      display: flex;
+      gap: var(--space-1);
+      margin-bottom: var(--space-3);
+    }
+
+    .star-rating-selector .star {
+      font-size: 32px;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color 0.15s ease, transform 0.1s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .star-rating-selector .star:hover {
+      transform: scale(1.15);
+    }
+
+    .star-rating-selector .star.selected {
+      color: var(--color-warning);
+    }
+
+    .star-rating-selector .star.selected:hover {
+      color: var(--color-warning);
+    }
+
+    /* ── Review textarea ── */
+    .review-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: var(--space-3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-s);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      line-height: var(--body-line);
+      color: var(--text-primary);
+      background: var(--bg-secondary);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease;
+      margin-bottom: var(--space-3);
+    }
+
+    .review-textarea:focus {
+      border-color: var(--color-primary);
+    }
+
+    .review-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    /* ── Photo upload ── */
+    .photo-upload {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-s);
+      cursor: pointer;
+      margin-bottom: var(--space-4);
+      transition: border-color 0.15s ease;
+      color: var(--text-secondary);
+      font-size: var(--body-small-size);
+    }
+
+    .photo-upload:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .photo-upload .icon {
+      font-size: 20px;
+    }
+
+    /* ── Overall ratings ── */
+    .overall-rating {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin-bottom: var(--space-4);
+    }
+
+    .overall-rating-value {
+      font-size: var(--display-size);
+      font-weight: var(--display-weight);
+      color: var(--text-primary);
+    }
+
+    .overall-rating-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .overall-rating-stars {
+      font-size: 18px;
+      color: var(--color-warning);
+      letter-spacing: 1px;
+    }
+
+    .overall-rating-count {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    /* ── Distribution bars ── */
+    .distribution {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .distribution-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .distribution-label {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      width: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .distribution-label .star-icon {
+      color: var(--color-warning);
+      font-size: 12px;
+    }
+
+    .distribution-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: var(--bg-dark);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .distribution-bar-fill {
+      height: 100%;
+      background: var(--color-warning);
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+    }
+
+    .distribution-percent {
+      font-size: var(--caption-size);
+      color: var(--text-muted);
+      width: 32px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ── Label ── */
+    .form-label {
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: var(--space-2);
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-container">
+    <!-- App Bar -->
+    <div class="app-bar">
+      <span class="h2">Ratings & Reviews</span>
+    </div>
+
+    <div class="page-content">
+      <!-- Your Recent Reviews -->
+      <div class="section">
+        <div class="section-title">Your Recent Reviews</div>
+
+        <!-- Review 1 -->
+        <div class="review-card">
+          <div class="review-header">
+            <span class="review-meal">Quinoa Bowl with Salmon</span>
+            <a class="review-edit" href="#">Edit</a>
+          </div>
+          <div class="review-stars">
+            <span class="filled">★★★★★</span>
+          </div>
+          <div class="review-text">
+            Amazing protein content and fresh ingredients. Will definitely order again!
+          </div>
+          <div class="review-date">June 14, 2024</div>
+        </div>
+
+        <!-- Review 2 -->
+        <div class="review-card">
+          <div class="review-header">
+            <span class="review-meal">Vegan Buddha Bowl</span>
+            <a class="review-edit" href="#">Edit</a>
+          </div>
+          <div class="review-stars">
+            <span class="filled">★★★★</span><span class="empty">★</span>
+          </div>
+          <div class="review-text">
+            Great taste, could use a bit more portion size.
+          </div>
+          <div class="review-date">June 10, 2024</div>
+        </div>
+      </div>
+
+      <!-- Write New Review -->
+      <div class="section">
+        <div class="write-review-card">
+          <div class="write-review-heading">Review your latest order</div>
+
+          <!-- Meal preview -->
+          <div class="meal-preview">
+            <div class="meal-preview-image">🥗</div>
+            <div class="meal-preview-info">
+              <div class="meal-preview-name">Chicken Caesar Salad</div>
+              <div class="meal-preview-sub">Ordered June 20, 2024</div>
+            </div>
+          </div>
+
+          <!-- Star rating selector -->
+          <label class="form-label">Your Rating</label>
+          <div class="star-rating-selector" id="starSelector">
+            <span class="star" data-rating="1" role="button" tabindex="0" aria-label="1 star">★</span>
+            <span class="star" data-rating="2" role="button" tabindex="0" aria-label="2 stars">★</span>
+            <span class="star" data-rating="3" role="button" tabindex="0" aria-label="3 stars">★</span>
+            <span class="star" data-rating="4" role="button" tabindex="0" aria-label="4 stars">★</span>
+            <span class="star" data-rating="5" role="button" tabindex="0" aria-label="5 stars">★</span>
+          </div>
+
+          <!-- Review textarea -->
+          <textarea class="review-textarea" placeholder="Tell us about your experience..."></textarea>
+
+          <!-- Photo upload -->
+          <div class="photo-upload" role="button" tabindex="0">
+            <span class="icon">📷</span>
+            <span>Add photos</span>
+          </div>
+
+          <!-- Submit button -->
+          <button class="btn btn-primary btn-full">Submit Review</button>
+        </div>
+      </div>
+
+      <!-- Overall Ratings -->
+      <div class="section">
+        <div class="section-title">Overall Ratings</div>
+
+        <div class="card" style="padding: var(--space-4);">
+          <div class="overall-rating">
+            <span class="overall-rating-value">4.7</span>
+            <div class="overall-rating-meta">
+              <span class="overall-rating-stars">★★★★★</span>
+              <span class="overall-rating-count">from 128 reviews</span>
+            </div>
+          </div>
+
+          <div class="distribution">
+            <div class="distribution-row">
+              <span class="distribution-label">5 <span class="star-icon">★</span></span>
+              <div class="distribution-bar-bg">
+                <div class="distribution-bar-fill" style="width: 60%;"></div>
+              </div>
+              <span class="distribution-percent">60%</span>
+            </div>
+            <div class="distribution-row">
+              <span class="distribution-label">4 <span class="star-icon">★</span></span>
+              <div class="distribution-bar-bg">
+                <div class="distribution-bar-fill" style="width: 25%;"></div>
+              </div>
+              <span class="distribution-percent">25%</span>
+            </div>
+            <div class="distribution-row">
+              <span class="distribution-label">3 <span class="star-icon">★</span></span>
+              <div class="distribution-bar-bg">
+                <div class="distribution-bar-fill" style="width: 10%;"></div>
+              </div>
+              <span class="distribution-percent">10%</span>
+            </div>
+            <div class="distribution-row">
+              <span class="distribution-label">2 <span class="star-icon">★</span></span>
+              <div class="distribution-bar-bg">
+                <div class="distribution-bar-fill" style="width: 3%;"></div>
+              </div>
+              <span class="distribution-percent">3%</span>
+            </div>
+            <div class="distribution-row">
+              <span class="distribution-label">1 <span class="star-icon">★</span></span>
+              <div class="distribution-bar-bg">
+                <div class="distribution-bar-fill" style="width: 2%;"></div>
+              </div>
+              <span class="distribution-percent">2%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">🏠</span>
+        <span>Home</span>
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">🔍</span>
+        <span>Explore</span>
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">📋</span>
+        <span>Orders</span>
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">❤️</span>
+        <span>Favorites</span>
+      </a>
+      <a class="bottom-nav-item active" href="#">
+        <span class="icon">👤</span>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    // ── Interactive star rating selector ──
+    const starSelector = document.getElementById('starSelector');
+    const stars = starSelector.querySelectorAll('.star');
+    let currentRating = 0;
+
+    stars.forEach(star => {
+      // Click
+      star.addEventListener('click', () => {
+        currentRating = parseInt(star.dataset.rating);
+        updateStars(currentRating);
+      });
+
+      // Hover
+      star.addEventListener('mouseenter', () => {
+        const hoverRating = parseInt(star.dataset.rating);
+        highlightStars(hoverRating);
+      });
+
+      star.addEventListener('mouseleave', () => {
+        highlightStars(currentRating);
+      });
+
+      // Keyboard support
+      star.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          currentRating = parseInt(star.dataset.rating);
+          updateStars(currentRating);
+        }
+      });
+    });
+
+    function highlightStars(rating) {
+      stars.forEach(s => {
+        if (parseInt(s.dataset.rating) <= rating) {
+          s.classList.add('selected');
+        } else {
+          s.classList.remove('selected');
+        }
+      });
+    }
+
+    function updateStars(rating) {
+      highlightStars(rating);
+    }
+
+    // ── Submit review handler ──
+    document.querySelector('.btn-primary').addEventListener('click', () => {
+      const textarea = document.querySelector('.review-textarea');
+      if (currentRating === 0) {
+        textarea.style.borderColor = 'var(--color-error)';
+        starSelector.style.outline = '2px solid var(--color-error)';
+        setTimeout(() => {
+          textarea.style.borderColor = '';
+          starSelector.style.outline = '';
+        }, 2000);
+        return;
+      }
+      alert('Review submitted! Rating: ' + currentRating + '/5');
+    });
+  </script>
+</body>
+</html>
