@@ -3,647 +3,518 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Track Order — Flosana</title>
+  <title>Flosana — Track order</title>
   <link rel="stylesheet" href="tokens.css">
   <style>
-    body {
-      background: var(--bg-dark);
-    }
-
-    .track-screen {
+    /* ── Page chrome ── */
+    .screen {
       max-width: var(--viewport-width);
       margin: 0 auto;
       background: var(--bg-primary);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      position: relative;
     }
 
     /* ── App bar ── */
-    .track-appbar {
+    .app-bar {
       height: var(--appbar-height);
       display: flex;
       align-items: center;
-      padding-left: var(--safe-area-x);
-      padding-right: var(--safe-area-x);
+      justify-content: space-between;
+      padding: 0 var(--safe-area-x);
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--divider);
       position: sticky;
       top: 0;
       z-index: 100;
     }
-
-    .track-appbar .back-btn {
-      width: 36px;
-      height: 36px;
-      border: none;
+    .app-bar-title {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+    }
+    .app-bar-btn {
       background: none;
+      border: none;
       font-size: 22px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-primary);
-      flex-shrink: 0;
-    }
-
-    .track-appbar-title {
-      flex: 1;
-      text-align: center;
-      font-size: var(--h1-size);
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .track-appbar .spacer {
-      width: 36px;
+      color: var(--text-secondary);
+      padding: 4px 8px;
     }
 
     /* ── Map placeholder ── */
-    .map-area {
-      width: 100%;
-      height: 200px;
+    .map {
       position: relative;
+      width: 100%;
+      height: 220px;
+      background:
+        /* grid lines */
+        linear-gradient(rgba(46, 125, 50, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(46, 125, 50, 0.07) 1px, transparent 1px),
+        /* base gradient — green / earth tones */
+        linear-gradient(160deg, #E8F5E9 0%, #C8E6C9 30%, #A5D6A7 60%, #81C784 100%);
+      background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
       overflow: hidden;
-      background: linear-gradient(145deg, #C8E6C9 0%, #A5D6A7 25%, #81C784 55%, #66BB6A 100%);
     }
-
-    /* Grid lines simulating streets */
-    .map-area::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px);
-      background-size: 50px 50px;
-    }
-
     /* Roads */
     .map-road {
       position: absolute;
-      background: rgba(255,255,255,0.3);
+      background: rgba(255, 255, 255, 0.65);
       border-radius: 2px;
     }
-    .map-road-h {
-      height: 8px;
-      width: 100%;
-      left: 0;
-    }
-    .map-road-v {
-      width: 8px;
-      height: 100%;
-      top: 0;
-    }
+    .map-road.h1 { top: 60px; left: 0; right: 0; height: 6px; }
+    .map-road.h2 { top: 140px; left: 20px; right: 40px; height: 5px; }
+    .map-road.v1 { left: 80px; top: 0; bottom: 0; width: 6px; }
+    .map-road.v2 { left: 200px; top: 30px; bottom: 20px; width: 5px; }
+    .map-road.v3 { left: 310px; top: 50px; bottom: 60px; width: 5px; }
 
-    /* Route line (curved dashed path) */
-    .route-line {
+    /* Parks */
+    .map-park {
+      position: absolute;
+      border-radius: var(--radius-m);
+      background: rgba(76, 175, 80, 0.25);
+    }
+    .map-park.p1 { top: 10px; left: 110px; width: 70px; height: 40px; }
+    .map-park.p2 { top: 155px; left: 220px; width: 60px; height: 50px; }
+
+    /* Buildings */
+    .map-building {
+      position: absolute;
+      background: rgba(189, 189, 189, 0.35);
+      border-radius: var(--radius-xs);
+    }
+    .map-building.b1 { top: 70px; left: 100px; width: 80px; height: 55px; }
+    .map-building.b2 { top: 148px; left: 100px; width: 85px; height: 40px; }
+    .map-building.b3 { top: 70px; left: 220px; width: 75px; height: 50px; }
+
+    /* Route line — dashed curve */
+    .map-route {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
+      pointer-events: none;
+    }
+    .map-route polyline {
+      fill: none;
+      stroke: var(--color-accent);
+      stroke-width: 3;
+      stroke-dasharray: 8, 5;
+      stroke-linecap: round;
     }
 
-    .route-line svg {
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Map pins */
-    .map-pin {
+    /* Origin pin — restaurant */
+    .map-pin-origin {
       position: absolute;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 26px;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+      top: 42px;
+      left: 70px;
+      font-size: 22px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
       z-index: 2;
     }
 
-    .map-pin-origin {
-      bottom: 58px;
-      left: 24px;
-      font-size: 22px;
-    }
-
+    /* Destination pin — home */
     .map-pin-dest {
-      bottom: 18px;
-      right: 30px;
+      position: absolute;
+      top: 150px;
+      left: 290px;
       font-size: 22px;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
+      z-index: 2;
     }
 
-    /* Courier truck pin with pulsing ring */
+    /* Courier pin — on route */
     .map-pin-courier {
       position: absolute;
-      top: 50%;
-      left: 55%;
-      transform: translate(-50%, -50%);
+      top: 108px;
+      left: 186px;
+      font-size: 28px;
+      filter: drop-shadow(0 3px 5px rgba(0,0,0,0.25));
       z-index: 3;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      animation: courier-bounce 2s ease-in-out infinite;
     }
-
-    .courier-pulse {
-      position: absolute;
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: rgba(46, 125, 50, 0.15);
-      animation: pulse 2s ease-out infinite;
-    }
-
-    .courier-pulse::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: rgba(46, 125, 50, 0.25);
-    }
-
-    .courier-icon {
-      position: relative;
-      z-index: 1;
-      font-size: 30px;
-      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.3));
-    }
-
-    @keyframes pulse {
-      0% { transform: scale(0.6); opacity: 1; }
-      100% { transform: scale(1.8); opacity: 0; }
-    }
-
-    /* Map label */
-    .map-label {
-      position: absolute;
-      bottom: var(--space-3);
-      left: var(--space-3);
-      background: rgba(255,255,255,0.88);
-      border-radius: var(--radius-s);
-      padding: var(--space-1) var(--space-2);
-      font-size: var(--caption-size);
-      font-weight: 600;
-      color: var(--text-secondary);
-      box-shadow: var(--shadow-xs);
-      z-index: 2;
-    }
-
-    /* ── Content area ── */
-    .track-content {
-      flex: 1;
-      padding: var(--space-4) var(--safe-area-x) var(--space-8);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-5);
+    @keyframes courier-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
 
     /* ── ETA Banner ── */
     .eta-banner {
-      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
-      border-radius: var(--radius-m);
+      margin: var(--space-4) var(--safe-area-x);
       padding: var(--space-4);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      background: linear-gradient(135deg, var(--color-accent), #FF8F00);
+      border-radius: var(--radius-m);
+      color: white;
+      text-align: center;
       box-shadow: var(--shadow-m);
     }
-
-    .eta-left {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
     .eta-label {
       font-size: var(--caption-size);
-      font-weight: 500;
-      color: rgba(255,255,255,0.8);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: var(--label-tracking);
+      font-weight: var(--label-weight);
+      opacity: 0.9;
+      margin-bottom: 2px;
     }
-
     .eta-time {
       font-size: var(--display-size);
-      font-weight: 700;
-      color: #FFFFFF;
+      font-weight: var(--display-weight);
       line-height: 1.2;
     }
-
-    .eta-icon {
-      font-size: 36px;
-      opacity: 0.9;
+    .eta-sub {
+      font-size: var(--body-small-size);
+      opacity: 0.85;
+      margin-top: 2px;
     }
 
-    /* ── Status Stepper (vertical) ── */
+    /* ── Status Stepper ── */
     .stepper {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
+      margin: 0 var(--safe-area-x) var(--space-4);
+      padding: var(--space-4) var(--space-4);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-s);
     }
-
     .stepper-title {
       font-size: var(--h3-size);
-      font-weight: 600;
-      color: var(--text-primary);
+      font-weight: var(--h3-weight);
       margin-bottom: var(--space-4);
     }
-
-    .step {
+    .stepper-item {
       display: flex;
       align-items: flex-start;
       gap: var(--space-3);
       position: relative;
       padding-bottom: var(--space-5);
     }
-
-    .step:last-child {
+    .stepper-item:last-child {
       padding-bottom: 0;
     }
-
-    /* Vertical connector line */
-    .step:not(:last-child)::after {
+    /* Vertical line */
+    .stepper-item:not(:last-child)::after {
       content: '';
       position: absolute;
-      left: 15px;
-      top: 32px;
-      bottom: 0;
+      top: 22px;
+      left: 13px;
       width: 2px;
+      height: calc(100% - 22px);
       background: var(--divider);
     }
-
-    /* Colored connector for completed steps */
-    .step.completed:not(:last-child)::after {
-      background: var(--color-primary);
+    .stepper-item.completed:not(:last-child)::after {
+      background: var(--color-primary-light);
     }
-
-    .step-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+    .stepper-item.active:not(:last-child)::after {
+      background: linear-gradient(to bottom, var(--color-accent), var(--divider));
+    }
+    /* Circle */
+    .stepper-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-full);
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
       font-size: 14px;
-      font-weight: 700;
+      flex-shrink: 0;
       z-index: 1;
     }
-
-    .step.completed .step-icon {
+    .stepper-circle.completed {
       background: var(--color-primary);
-      color: #FFFFFF;
+      color: white;
     }
-
-    .step.active .step-icon {
-      background: var(--bg-secondary);
-      border: 2.5px solid var(--color-primary);
-      color: var(--color-primary);
-      animation: activePulse 2s ease-in-out infinite;
+    .stepper-circle.active {
+      background: var(--color-accent);
+      color: white;
+      animation: pulse 1.5s ease-in-out infinite;
     }
-
-    .step.pending .step-icon {
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 111, 0, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(255, 111, 0, 0); }
+    }
+    .stepper-circle.pending {
       background: var(--bg-dark);
       color: var(--text-muted);
       border: 2px solid var(--border);
     }
-
-    @keyframes activePulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(46, 125, 50, 0.2); }
-      50% { box-shadow: 0 0 0 6px rgba(46, 125, 50, 0); }
-    }
-
-    .step-info {
-      padding-top: 5px;
+    /* Text */
+    .stepper-text {
+      padding-top: 3px;
       flex: 1;
     }
-
-    .step-label {
+    .stepper-status {
       font-size: var(--body-size);
       font-weight: 600;
       color: var(--text-primary);
     }
-
-    .step.pending .step-label {
-      color: var(--text-muted);
-    }
-
-    .step-time {
+    .stepper-time {
       font-size: var(--body-small-size);
       color: var(--text-secondary);
-      margin-top: 2px;
-    }
-
-    .step.pending .step-time {
-      color: var(--text-muted);
+      margin-top: 1px;
     }
 
     /* ── Courier Card ── */
     .courier-card {
+      margin: 0 var(--safe-area-x) var(--space-4);
+      padding: var(--space-4);
       background: var(--bg-secondary);
       border-radius: var(--radius-m);
       box-shadow: var(--shadow-s);
-      padding: var(--space-4);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-3);
     }
-
-    .courier-card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .courier-card-title {
-      font-size: var(--h3-size);
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .courier-details {
+    .courier-header {
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      margin-bottom: var(--space-3);
     }
-
-    /* Courier avatar */
     .courier-avatar {
-      width: 52px;
-      height: 52px;
+      width: 48px;
+      height: 48px;
       border-radius: var(--radius-full);
-      background: linear-gradient(135deg, var(--color-primary-light) 0%, var(--color-primary) 100%);
+      background: linear-gradient(135deg, #E8F5E9, #A5D6A7);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 24px;
-      color: #FFFFFF;
-      font-weight: 700;
       flex-shrink: 0;
-      box-shadow: var(--shadow-xs);
     }
-
     .courier-info {
       flex: 1;
-      min-width: 0;
     }
-
     .courier-name {
-      font-size: var(--body-size);
-      font-weight: 600;
-      color: var(--text-primary);
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
     }
-
     .courier-rating {
       display: flex;
       align-items: center;
       gap: 4px;
       margin-top: 2px;
-    }
-
-    .courier-rating .star {
-      font-size: 14px;
-    }
-
-    .courier-rating .rating-text {
       font-size: var(--body-small-size);
-      font-weight: 600;
       color: var(--text-secondary);
     }
-
-    .courier-rating .trip-count {
-      font-size: var(--caption-size);
-      color: var(--text-muted);
-      margin-left: 2px;
-    }
-
-    /* Action buttons */
     .courier-actions {
       display: flex;
       gap: var(--space-2);
     }
-
     .courier-action-btn {
-      flex: 1;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border);
+      background: var(--bg-secondary);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: var(--space-1);
-      padding: var(--space-2) var(--space-3);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-full);
-      background: var(--bg-secondary);
-      font-family: var(--font-family);
-      font-size: var(--body-small-size);
-      font-weight: 500;
-      color: var(--text-primary);
+      font-size: 20px;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background 0.15s ease;
     }
-
     .courier-action-btn:hover {
       background: var(--bg-dark);
-      border-color: var(--color-primary);
-      color: var(--color-primary);
     }
-
-    .courier-action-btn .action-icon {
+    .courier-detail {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding-top: var(--space-3);
+      border-top: 1px solid var(--divider);
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+    .courier-detail .icon {
       font-size: 16px;
+      width: 20px;
+      text-align: center;
     }
 
-    /* ── Order summary mini ── */
-    .order-summary-mini {
+    /* ── Order Summary ── */
+    .order-summary {
+      margin: 0 var(--safe-area-x) var(--space-6);
+      padding: var(--space-4);
       background: var(--bg-secondary);
       border-radius: var(--radius-m);
       box-shadow: var(--shadow-s);
-      padding: var(--space-3) var(--space-4);
+    }
+    .order-summary-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      margin-bottom: var(--space-3);
+    }
+    .order-line {
       display: flex;
       align-items: center;
       gap: var(--space-3);
+      padding: var(--space-2) 0;
     }
-
-    .order-summary-mini .order-icon {
-      font-size: 28px;
+    .order-line-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-s);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
       flex-shrink: 0;
     }
-
-    .order-summary-mini .order-details {
-      flex: 1;
-      min-width: 0;
+    .thumb-green {
+      background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
     }
-
-    .order-summary-mini .order-id {
+    .thumb-orange {
+      background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+    }
+    .thumb-yellow {
+      background: linear-gradient(135deg, #FFFDE7, #FFF9C4);
+    }
+    .order-line-name {
+      flex: 1;
+      font-size: var(--body-small-size);
+    }
+    .order-line-price {
       font-size: var(--body-small-size);
       font-weight: 600;
-      color: var(--text-primary);
     }
-
-    .order-summary-mini .order-items {
-      font-size: var(--caption-size);
-      color: var(--text-secondary);
-      margin-top: 1px;
+    .order-summary-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: var(--space-2) 0;
     }
-
-    .order-summary-mini .order-total {
-      font-size: var(--body-size);
-      font-weight: 700;
-      color: var(--color-primary);
-      flex-shrink: 0;
+    .order-summary-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: var(--space-2);
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-  <div class="track-screen">
+  <div class="screen">
 
-    <!-- App bar -->
-    <div class="track-appbar">
-      <button class="back-btn" aria-label="Back">&#8592;</button>
-      <span class="track-appbar-title">Track order</span>
-      <span class="spacer"></span>
+    <!-- App Bar -->
+    <div class="app-bar">
+      <button class="app-bar-btn">&#8592;</button>
+      <span class="app-bar-title">Track order</span>
+      <div style="width: 38px;"></div>
     </div>
 
-    <!-- Map placeholder with route + courier -->
-    <div class="map-area">
+    <!-- Map -->
+    <div class="map">
       <!-- Roads -->
-      <div class="map-road map-road-h" style="top: 30%"></div>
-      <div class="map-road map-road-h" style="top: 65%"></div>
-      <div class="map-road map-road-v" style="left: 20%"></div>
-      <div class="map-road map-road-v" style="left: 55%"></div>
-      <div class="map-road map-road-v" style="left: 80%"></div>
-      <div class="map-road map-road-h" style="top: 48%; width: 35%; left: 20%"></div>
-      <div class="map-road map-road-h" style="top: 78%; width: 50%; left: 55%"></div>
-
-      <!-- Route line (SVG curved path) -->
-      <div class="route-line">
-        <svg viewBox="0 0 390 200" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" style="stop-color:#FFFFFF;stop-opacity:0.6"/>
-              <stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:0.9"/>
-            </linearGradient>
-          </defs>
-          <!-- Dashed route from origin to courier position -->
-          <path d="M 30,150 Q 80,120 120,100 Q 160,80 200,90 Q 220,95 215,100"
-                fill="none" stroke="url(#routeGrad)" stroke-width="4"
-                stroke-dasharray="8,6" stroke-linecap="round"/>
-          <!-- Solid route from courier to destination -->
-          <path d="M 215,100 Q 240,90 270,70 Q 300,55 340,45 Q 355,40 360,38"
-                fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="3"
-                stroke-dasharray="5,5" stroke-linecap="round"/>
-        </svg>
-      </div>
-
-      <!-- Origin pin (restaurant) -->
-      <div class="map-pin map-pin-origin">🏪</div>
-
-      <!-- Destination pin (home) -->
-      <div class="map-pin map-pin-dest">🏠</div>
-
-      <!-- Courier truck pin (centered on route) -->
-      <div class="map-pin-courier">
-        <div class="courier-pulse"></div>
-        <span class="courier-icon">🚚</span>
-      </div>
-
-      <div class="map-label">Live map</div>
+      <div class="map-road h1"></div>
+      <div class="map-road h2"></div>
+      <div class="map-road v1"></div>
+      <div class="map-road v2"></div>
+      <div class="map-road v3"></div>
+      <!-- Parks -->
+      <div class="map-park p1"></div>
+      <div class="map-park p2"></div>
+      <!-- Buildings -->
+      <div class="map-building b1"></div>
+      <div class="map-building b2"></div>
+      <div class="map-building b3"></div>
+      <!-- Route SVG -->
+      <svg class="map-route" viewBox="0 0 390 220">
+        <polyline points="92,55 92,105 160,115 210,100 280,115 302,162" />
+      </svg>
+      <!-- Pins -->
+      <div class="map-pin-origin">🏪</div>
+      <div class="map-pin-dest">🏠</div>
+      <div class="map-pin-courier">🚚</div>
     </div>
 
-    <!-- Content -->
-    <div class="track-content">
+    <!-- ETA Banner -->
+    <div class="eta-banner">
+      <div class="eta-label">Estimated arrival</div>
+      <div class="eta-time">13:20 – 13:40</div>
+      <div class="eta-sub">12 min away</div>
+    </div>
 
-      <!-- ETA Banner -->
-      <div class="eta-banner">
-        <div class="eta-left">
-          <span class="eta-label">Estimated delivery</span>
-          <span class="eta-time">13:20 - 13:40</span>
-        </div>
-        <span class="eta-icon">⏱️</span>
-      </div>
+    <!-- Status Stepper -->
+    <div class="stepper">
+      <div class="stepper-title">Order status</div>
 
-      <!-- Status Stepper -->
-      <div class="stepper">
-        <h3 class="stepper-title">Order status</h3>
-
-        <div class="step completed">
-          <div class="step-icon">&#10003;</div>
-          <div class="step-info">
-            <div class="step-label">Confirmed</div>
-            <div class="step-time">12:45</div>
-          </div>
-        </div>
-
-        <div class="step completed">
-          <div class="step-icon">&#10003;</div>
-          <div class="step-info">
-            <div class="step-label">Preparing</div>
-            <div class="step-time">12:52</div>
-          </div>
-        </div>
-
-        <div class="step active">
-          <div class="step-icon">&#9679;</div>
-          <div class="step-info">
-            <div class="step-label">Out for delivery</div>
-            <div class="step-time">13:05</div>
-          </div>
-        </div>
-
-        <div class="step pending">
-          <div class="step-icon">&#9675;</div>
-          <div class="step-info">
-            <div class="step-label">Delivered</div>
-            <div class="step-time">—</div>
-          </div>
+      <div class="stepper-item completed">
+        <div class="stepper-circle completed">&#10003;</div>
+        <div class="stepper-text">
+          <div class="stepper-status">Confirmed</div>
+          <div class="stepper-time">12:55</div>
         </div>
       </div>
 
-      <!-- Courier Card -->
-      <div class="courier-card">
-        <div class="courier-card-header">
-          <span class="courier-card-title">Your courier</span>
-          <span class="badge badge-success">On route</span>
+      <div class="stepper-item completed">
+        <div class="stepper-circle completed">&#10003;</div>
+        <div class="stepper-text">
+          <div class="stepper-status">Preparing</div>
+          <div class="stepper-time">13:02</div>
         </div>
-        <div class="courier-details">
-          <div class="courier-avatar">J</div>
-          <div class="courier-info">
-            <div class="courier-name">Javier</div>
-            <div class="courier-rating">
-              <span class="star">⭐</span>
-              <span class="rating-text">4.9</span>
-              <span class="trip-count">· 1,240 trips</span>
-            </div>
+      </div>
+
+      <div class="stepper-item active">
+        <div class="stepper-circle active">&#9679;</div>
+        <div class="stepper-text">
+          <div class="stepper-status">Out for delivery</div>
+          <div class="stepper-time">13:08</div>
+        </div>
+      </div>
+
+      <div class="stepper-item pending">
+        <div class="stepper-circle pending">&#9675;</div>
+        <div class="stepper-text">
+          <div class="stepper-status">Delivered</div>
+          <div class="stepper-time">Pending</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Courier Card -->
+    <div class="courier-card">
+      <div class="courier-header">
+        <div class="courier-avatar">🧑</div>
+        <div class="courier-info">
+          <div class="courier-name">Javier</div>
+          <div class="courier-rating">
+            <span>&#9733;</span>
+            <span>4.9</span>
           </div>
         </div>
         <div class="courier-actions">
-          <button class="courier-action-btn">
-            <span class="action-icon">&#128222;</span>
-            Call
-          </button>
-          <button class="courier-action-btn">
-            <span class="action-icon">&#128172;</span>
-            Message
-          </button>
+          <button class="courier-action-btn" title="Call">&#128222;</button>
+          <button class="courier-action-btn" title="Message">&#128172;</button>
         </div>
       </div>
-
-      <!-- Order Summary mini -->
-      <div class="order-summary-mini">
-        <span class="order-icon">🥗</span>
-        <div class="order-details">
-          <div class="order-id">Order #FLS-4821</div>
-          <div class="order-items">3 items · Flo Santa Cruz</div>
-        </div>
-        <span class="order-total">€18.50</span>
+      <div class="courier-detail">
+        <span class="icon">&#128205;</span>
+        <span>Heading toward your area</span>
       </div>
-
+      <div class="courier-detail" style="padding-top: var(--space-2); border-top: none;">
+        <span class="icon">&#128666;</span>
+        <span>Green scooter &mdash; Plate: TF-4821</span>
+      </div>
     </div>
 
-    <!-- No bottom nav on this screen per spec -->
+    <!-- Order Summary -->
+    <div class="order-summary">
+      <div class="order-summary-title">Order #4821</div>
+      <div class="order-line">
+        <div class="order-line-thumb thumb-green">🥗</div>
+        <span class="order-line-name">Canarian Salad x1</span>
+        <span class="order-line-price">$12.90</span>
+      </div>
+      <div class="order-line">
+        <div class="order-line-thumb thumb-orange">🐟</div>
+        <span class="order-line-name">Grilled Mero x1</span>
+        <span class="order-line-price">$24.50</span>
+      </div>
+      <div class="order-line">
+        <div class="order-line-thumb thumb-yellow">🍍</div>
+        <span class="order-line-name">Coconut Water x2</span>
+        <span class="order-line-price">$5.80</span>
+      </div>
+      <div class="order-summary-divider"></div>
+      <div class="order-summary-total">
+        <span>Total</span>
+        <span>$43.20</span>
+      </div>
+    </div>
 
   </div>
 </body>
