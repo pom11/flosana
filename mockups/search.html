@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-primary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Search App Bar ── */
+    .search-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .back-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .search-bar {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background: var(--bg-dark);
+      border-radius: var(--radius-full);
+      padding: 0 var(--space-3);
+      height: 40px;
+    }
+
+    .search-bar svg {
+      width: 18px;
+      height: 18px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .search-bar input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .clear-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      background: var(--text-muted);
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .clear-btn svg {
+      width: 14px;
+      height: 14px;
+      color: var(--bg-secondary);
+    }
+
+    /* ── Scrollable Content ── */
+    .search-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-4) var(--safe-area-x) calc(var(--nav-height) + var(--space-6));
+    }
+
+    /* ── Section headers ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    .section-header h3 {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+    }
+
+    .section-header .see-all {
+      font-size: var(--body-small-size);
+      color: var(--color-primary);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* ── Trending searches (horizontal scroll) ── */
+    .trending-row {
+      display: flex;
+      gap: var(--space-2);
+      overflow-x: auto;
+      margin-bottom: var(--space-6);
+      padding-bottom: var(--space-1);
+      scrollbar-width: none;
+    }
+
+    .trending-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .trending-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .trending-chip:hover {
+      border-color: var(--color-primary);
+      background: rgba(46, 125, 50, 0.05);
+    }
+
+    .trending-chip .fire {
+      font-size: 14px;
+    }
+
+    /* ── Recent searches ── */
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      margin-bottom: var(--space-6);
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-s);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .recent-item:hover {
+      background: var(--bg-dark);
+    }
+
+    .recent-item .icon-wrap {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .recent-item .icon-wrap svg {
+      width: 16px;
+      height: 16px;
+      color: var(--text-muted);
+    }
+
+    .recent-item .text {
+      flex: 1;
+      font-size: var(--body-small-size);
+      color: var(--text-primary);
+    }
+
+    .recent-item .remove {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: var(--radius-full);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
+    .recent-item .remove svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ── Search results ── */
+    .results-header {
+      margin-bottom: var(--space-3);
+    }
+
+    .results-header h3 {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+    }
+
+    .results-header .result-count {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .result-card {
+      display: flex;
+      gap: var(--space-3);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease;
+    }
+
+    .result-card:hover {
+      box-shadow: var(--shadow-s);
+    }
+
+    .result-card .meal-img {
+      width: 90px;
+      height: 90px;
+      border-radius: var(--radius-m);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      overflow: hidden;
+    }
+
+    .result-card .meal-info {
+      flex: 1;
+      padding: var(--space-2) var(--space-2) var(--space-2) 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .result-card .meal-name {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .result-card .meal-price {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--color-primary);
+    }
+
+    .result-card .meal-price .currency {
+      font-size: var(--caption-size);
+      font-weight: 400;
+    }
+
+    .result-card .macro-badges {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .result-card .macro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 6px;
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .macro-badge.protein {
+      background: rgba(46, 125, 50, 0.1);
+      color: var(--color-primary);
+    }
+
+    .macro-badge.calories {
+      background: rgba(255, 111, 0, 0.1);
+      color: var(--color-accent);
+    }
+
+    .macro-badge.carbs {
+      background: rgba(0, 137, 123, 0.1);
+      color: var(--color-secondary);
+    }
+
+    .result-card .star-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      padding-top: var(--space-1);
+      width: 24px;
+      height: 24px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: var(--text-muted);
+      transition: color 0.15s ease;
+    }
+
+    .result-card .star-btn:hover,
+    .result-card .star-btn.favorited {
+      color: var(--color-accent);
+    }
+
+    .result-card .star-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ── Bottom Nav ── */
+    .bottom-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-1);
+    }
+
+    .bottom-nav-item.active {
+      color: var(--color-primary);
+    }
+
+    .bottom-nav-item .icon {
+      width: 22px;
+      height: 22px;
+    }
+
+    .bottom-nav-item .icon svg {
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- ── Search App Bar ── -->
+    <div class="search-appbar">
+      <button class="back-btn" title="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" placeholder="Search meals...">
+        <button class="clear-btn" title="Clear">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Scrollable content ── -->
+    <div class="search-content">
+
+      <!-- ── Trending Searches ── -->
+      <div class="section-header">
+        <h3>Trending</h3>
+      </div>
+      <div class="trending-row">
+        <span class="trending-chip"><span class="fire">🔥</span> Chicken bowl</span>
+        <span class="trending-chip"><span class="fire">🔥</span> Sushi set</span>
+        <span class="trending-chip"><span class="fire">🔥</span> Protein shake</span>
+        <span class="trending-chip"><span class="fire">🔥</span> Veggie wrap</span>
+        <span class="trending-chip"><span class="fire">🔥</span> Açaí bowl</span>
+      </div>
+
+      <!-- ── Recent Searches ── -->
+      <div class="section-header">
+        <h3>Recent</h3>
+        <a class="see-all" href="#">Clear all</a>
+      </div>
+      <div class="recent-list">
+        <div class="recent-item">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <span class="text">Grilled salmon bowl</span>
+          <button class="remove" title="Remove">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="recent-item">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <span class="text">Turkey burger</span>
+          <button class="remove" title="Remove">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="recent-item">
+          <div class="icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <span class="text">Mediterranean salad</span>
+          <button class="remove" title="Remove">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Search Results ── -->
+      <div class="results-header">
+        <h3>Search Results</h3>
+        <p class="result-count">12 meals found</p>
+      </div>
+      <div class="results-list">
+
+        <!-- Result 1 -->
+        <div class="result-card">
+          <div class="meal-img" style="background: linear-gradient(135deg, #a8e063, #56ab2f);">🥗</div>
+          <div class="meal-info">
+            <span class="meal-name">Grilled Chicken Salad</span>
+            <span class="meal-price"><span class="currency">€</span>12.90</span>
+            <div class="macro-badges">
+              <span class="macro-badge protein">32g protein</span>
+              <span class="macro-badge calories">420 cal</span>
+              <span class="macro-badge carbs">18g carbs</span>
+            </div>
+          </div>
+          <button class="star-btn favorited" title="Favorite">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Result 2 -->
+        <div class="result-card">
+          <div class="meal-img" style="background: linear-gradient(135deg, #f7971e, #ffd200);">🍗</div>
+          <div class="meal-info">
+            <span class="meal-name">Turkey Burger Bowl</span>
+            <span class="meal-price"><span class="currency">€</span>14.50</span>
+            <div class="macro-badges">
+              <span class="macro-badge protein">38g protein</span>
+              <span class="macro-badge calories">560 cal</span>
+              <span class="macro-badge carbs">42g carbs</span>
+            </div>
+          </div>
+          <button class="star-btn" title="Favorite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Result 3 -->
+        <div class="result-card">
+          <div class="meal-img" style="background: linear-gradient(135deg, #667eea, #764ba2);">🍣</div>
+          <div class="meal-info">
+            <span class="meal-name">Mediterranean Wrap</span>
+            <span class="meal-price"><span class="currency">€</span>10.90</span>
+            <div class="macro-badges">
+              <span class="macro-badge protein">24g protein</span>
+              <span class="macro-badge calories">380 cal</span>
+              <span class="macro-badge carbs">35g carbs</span>
+            </div>
+          </div>
+          <button class="star-btn" title="Favorite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Result 4 -->
+        <div class="result-card">
+          <div class="meal-img" style="background: linear-gradient(135deg, #ff9a9e, #fecfef);">🍱</div>
+          <div class="meal-info">
+            <span class="meal-name">Salmon Poke Bowl</span>
+            <span class="meal-price"><span class="currency">€</span>16.90</span>
+            <div class="macro-badges">
+              <span class="macro-badge protein">40g protein</span>
+              <span class="macro-badge calories">610 cal</span>
+              <span class="macro-badge carbs">48g carbs</span>
+            </div>
+          </div>
+          <button class="star-btn favorited" title="Favorite">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Result 5 -->
+        <div class="result-card">
+          <div class="meal-img" style="background: linear-gradient(135deg, #89f7fe, #66a6ff);">🥤</div>
+          <div class="meal-info">
+            <span class="meal-name">High Protein Shake</span>
+            <span class="meal-price"><span class="currency">€</span>7.50</span>
+            <div class="macro-badges">
+              <span class="macro-badge protein">28g protein</span>
+              <span class="macro-badge calories">290 cal</span>
+              <span class="macro-badge carbs">22g carbs</span>
+            </div>
+          </div>
+          <button class="star-btn" title="Favorite">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Bottom Navigation ── -->
+    <nav class="bottom-nav">
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </span>
+        <span>Home</span>
+      </a>
+      <a class="bottom-nav-item active" href="#">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </span>
+        <span>Explore</span>
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+        </span>
+        <span>Orders</span>
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </span>
+        <span>Favorites</span>
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </span>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </div>
+</body>
+</html>
