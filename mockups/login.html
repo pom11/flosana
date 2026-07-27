@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .login-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      flex-shrink: 0;
+    }
+
+    .flo-logo {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+      color: var(--color-primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .flo-logo .leaf {
+      font-size: 22px;
+      line-height: 1;
+    }
+
+    /* ── Scrollable content ── */
+    .login-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-8) var(--safe-area-x) var(--space-10);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    .login-header {
+      margin-bottom: var(--space-8);
+    }
+
+    .login-header h1 {
+      font-size: var(--display-size);
+      font-weight: var(--display-weight);
+      line-height: var(--display-line);
+      color: var(--text-primary);
+      margin-bottom: var(--space-1);
+    }
+
+    .login-header p {
+      font-size: var(--body-small-size);
+      font-weight: var(--body-small-weight);
+      color: var(--text-secondary);
+    }
+
+    /* ── Form ── */
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .input-label {
+      font-size: var(--label-size);
+      font-weight: var(--label-weight);
+      line-height: var(--label-line);
+      text-transform: var(--label-case);
+      letter-spacing: var(--label-tracking);
+      color: var(--text-secondary);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper .input-icon {
+      position: absolute;
+      left: var(--space-3);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .input-wrapper .input {
+      padding-left: calc(var(--space-3) * 2 + 20px);
+    }
+
+    .input-wrapper .toggle-password {
+      position: absolute;
+      right: var(--space-2);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: var(--space-1);
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper .toggle-password:hover {
+      color: var(--text-secondary);
+    }
+
+    /* ── Remember me / Forgot password ── */
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: var(--space-1);
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      cursor: pointer;
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    .remember-me input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .remember-me input[type="checkbox"]:checked {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+    }
+
+    .remember-me input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 2px;
+      width: 5px;
+      height: 9px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .forgot-link {
+      font-size: var(--body-small-size);
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Sign In button ── */
+    .signin-btn {
+      height: 48px;
+      margin-top: var(--space-2);
+    }
+
+    /* ── Divider ── */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-6) 0;
+    }
+
+    .or-divider::before,
+    .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
+
+    .or-divider span {
+      font-size: var(--caption-size);
+      font-weight: var(--caption-weight);
+      color: var(--text-muted);
+    }
+
+    /* ── Social login ── */
+    .social-buttons {
+      display: flex;
+      gap: var(--space-3);
+    }
+
+    .social-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      height: 48px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-s);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      font-family: var(--font-family);
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .social-btn:hover {
+      background: var(--bg-dark);
+      border-color: var(--text-muted);
+    }
+
+    /* ── Sign Up link ── */
+    .signup-link {
+      text-align: center;
+      margin-top: auto;
+      padding-top: var(--space-6);
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    .signup-link a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .signup-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- App bar with Flo logo -->
+    <div class="login-appbar">
+      <div class="flo-logo">
+        <span class="leaf">&#x1F343;</span>
+        Flo
+      </div>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="login-content">
+      <!-- Header -->
+      <div class="login-header">
+        <h1>Welcome back</h1>
+        <p>Sign in to your account</p>
+      </div>
+
+      <!-- Form -->
+      <form class="login-form" onsubmit="return false;">
+        <!-- Email -->
+        <div class="input-group">
+          <label class="input-label" for="email">Email</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="2" y="4" width="20" height="16" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M2 7L12 13L22 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input type="email" id="email" class="input" placeholder="you@example.com">
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="input-group">
+          <label class="input-label" for="password">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <rect x="3" y="10" width="15" height="11" rx="3" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M6 10V6C6 3.79086 7.79086 2 10 2H14C16.2091 2 18 3.79086 18 6V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <input type="password" id="password" class="input" placeholder="Enter your password">
+            <button type="button" class="toggle-password" aria-label="Show password">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" stroke-width="1.5"/>
+                <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Remember me / Forgot password -->
+        <div class="form-options">
+          <label class="remember-me">
+            <input type="checkbox">
+            Remember me
+          </label>
+          <a href="#" class="forgot-link">Forgot password?</a>
+        </div>
+
+        <!-- Sign In button -->
+        <button type="submit" class="btn btn-primary btn-full signin-btn">Sign In</button>
+      </form>
+
+      <!-- Divider -->
+      <div class="or-divider">
+        <span>OR</span>
+      </div>
+
+      <!-- Social login buttons -->
+      <div class="social-buttons">
+        <button class="social-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M22.56 12.25C22.56 11.47 22.49 10.72 22.37 10H12V14.25H17.95C17.66 15.67 16.72 16.82 15.37 17.56V20.25H19.08C21.07 18.38 22.18 15.64 22.56 12.25Z" fill="#4285F4"/>
+            <path d="M12 23.5C14.89 23.5 17.37 22.55 19.08 20.25L15.37 17.56C14.36 18.19 13.15 18.59 12 18.59C9.03 18.59 6.5 16.5 5.52 13.79H1.73V16.59C3.45 20.37 7.29 23.5 12 23.5Z" fill="#34A853"/>
+            <path d="M5.52 13.79C5.28 13.09 5.15 12.33 5.15 11.5C5.15 10.67 5.28 9.91 5.52 9.21V6.41H1.73C0.55 8.53 0 10.96 0 13.5C0 16.04 0.55 18.47 1.73 20.59L5.52 13.79Z" fill="#FBBC05"/>
+            <path d="M12 5.41C13.77 5.41 15.34 6.04 16.59 7.28L19.9 3.97C17.84 1.96 15.16 0.85 12 0.85C7.29 0.85 3.45 3.97 1.73 7.76L5.52 10.56C6.5 7.85 9.03 5.41 12 5.41Z" fill="#EA4335"/>
+          </svg>
+          Google
+        </button>
+        <button class="social-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17.05 20.34C16.55 21.07 15.75 21.72 14.75 21.72C13.95 21.72 13.55 21.27 12.45 21.27C11.35 21.27 10.95 21.72 10.15 21.72C9.15 21.72 8.35 20.97 7.75 20.22C6.45 18.42 5.65 15.12 7.15 12.92C7.95 11.72 9.25 11.07 10.55 11.07C11.45 11.07 12.25 11.57 12.85 11.57C13.45 11.57 14.45 10.87 15.55 10.87C16.35 10.87 17.45 11.12 18.25 11.87C18.15 11.92 16.75 12.77 16.75 14.62C16.75 16.72 18.55 17.52 18.55 17.52C18.35 17.77 17.85 19.12 17.05 20.34ZM14.35 8.72C14.85 8.02 15.15 7.07 15.05 6.12C14.35 6.17 13.5 6.57 13 7.22C12.55 7.82 12.15 8.77 12.25 9.72C13.15 9.82 13.95 9.37 14.35 8.72Z"/>
+          </svg>
+          Apple
+        </button>
+      </div>
+
+      <!-- Sign Up link -->
+      <div class="signup-link">
+        Don't have an account? <a href="#">Sign Up</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
