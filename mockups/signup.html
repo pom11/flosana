@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ── Page ── */
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .signup-appbar {
+      display: flex;
+      align-items: center;
+      height: var(--appbar-height);
+      padding: 0 var(--safe-area-x);
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: var(--space-1);
+      display: flex;
+      align-items: center;
+    }
+
+    .back-btn svg {
+      width: 24px;
+      height: 24px;
+      color: var(--text-primary);
+    }
+
+    .signup-appbar .title {
+      flex: 1;
+      text-align: center;
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      margin-right: 24px;
+    }
+
+    /* ── Scrollable body ── */
+    .signup-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--space-6) var(--safe-area-x) var(--space-8);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Heading ── */
+    .signup-heading {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+      line-height: var(--h1-line);
+      color: var(--text-primary);
+      margin-bottom: var(--space-1);
+    }
+
+    .signup-subtitle {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-8);
+    }
+
+    /* ── Form ── */
+    .signup-form {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: var(--caption-size);
+      font-weight: var(--label-weight);
+      color: var(--text-secondary);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper .field-icon {
+      position: absolute;
+      left: var(--space-3);
+      color: var(--text-muted);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper .field-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .input-with-icon {
+      padding-left: var(--space-8);
+    }
+
+    /* ── Phone with country code ── */
+    .phone-group {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .country-code {
+      width: 68px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-2) var(--space-3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-s);
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--text-primary);
+      background: var(--bg-secondary);
+    }
+
+    .phone-input {
+      flex: 1;
+    }
+
+    /* ── Password toggle ── */
+    .password-toggle {
+      position: absolute;
+      right: var(--space-3);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 2px;
+      display: flex;
+    }
+
+    .password-toggle svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ── Password strength meter ── */
+    .strength-meter {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .strength-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--border);
+      transition: background 0.2s ease;
+    }
+
+    .strength-bar.weak { background: var(--color-error); }
+    .strength-bar.medium { background: var(--color-warning); }
+    .strength-bar.strong { background: var(--color-success); }
+
+    .strength-label {
+      font-size: var(--caption-size);
+      margin-top: 2px;
+    }
+
+    .strength-label.weak { color: var(--color-error); }
+    .strength-label.medium { color: var(--color-warning); }
+    .strength-label.strong { color: var(--color-success); }
+
+    /* ── Checkbox ── */
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--color-primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .checkbox-label {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      line-height: var(--body-small-line);
+    }
+
+    .checkbox-label a {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .checkbox-label a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Create Account button ── */
+    .create-account-btn {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      margin-top: var(--space-4);
+      border: none;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--bg-secondary);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+
+    .create-account-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    /* ── Divider ── */
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin: var(--space-6) 0;
+    }
+
+    .or-divider .line {
+      flex: 1;
+      height: 1px;
+      background: var(--divider);
+    }
+
+    .or-divider .text {
+      font-size: var(--caption-size);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* ── Social buttons ── */
+    .social-buttons {
+      display: flex;
+      gap: var(--space-3);
+    }
+
+    .social-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-s);
+      background: var(--bg-secondary);
+      font-family: var(--font-family);
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .social-btn:hover {
+      background: var(--bg-dark);
+    }
+
+    .social-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* ── Sign in link ── */
+    .signin-link {
+      text-align: center;
+      margin-top: auto;
+      padding-top: var(--space-6);
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    .signin-link a {
+      color: var(--color-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .signin-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- App bar -->
+    <div class="signup-appbar">
+      <button class="back-btn" aria-label="Go back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <span class="title">Sign Up</span>
+    </div>
+
+    <!-- Scrollable body -->
+    <div class="signup-body">
+      <!-- Heading -->
+      <h1 class="signup-heading">Create your account</h1>
+      <p class="signup-subtitle">Join thousands of healthy eaters</p>
+
+      <!-- Form -->
+      <form class="signup-form">
+        <!-- Full name -->
+        <div class="field-group">
+          <label class="field-label" for="fullname">Full Name</label>
+          <div class="input-wrapper">
+            <span class="field-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </span>
+            <input type="text" id="fullname" class="input input-with-icon" placeholder="Maria Rodriguez">
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="field-group">
+          <label class="field-label" for="email">Email</label>
+          <div class="input-wrapper">
+            <span class="field-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </span>
+            <input type="email" id="email" class="input input-with-icon" placeholder="maria@example.com">
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="field-group">
+          <label class="field-label" for="phone">Phone Number</label>
+          <div class="phone-group">
+            <div class="country-code">+34</div>
+            <input type="tel" id="phone" class="input phone-input" placeholder="612 345 678">
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="field-group">
+          <label class="field-label" for="password">Password</label>
+          <div class="input-wrapper">
+            <span class="field-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input type="password" id="password" class="input input-with-icon" placeholder="Min. 8 characters">
+            <button type="button" class="password-toggle" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="strength-meter" id="strengthMeter">
+            <div class="strength-bar medium"></div>
+            <div class="strength-bar medium"></div>
+            <div class="strength-bar"></div>
+          </div>
+          <span class="strength-label medium">Medium</span>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="field-group">
+          <label class="field-label" for="confirm-password">Confirm Password</label>
+          <div class="input-wrapper">
+            <span class="field-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input type="password" id="confirm-password" class="input input-with-icon" placeholder="Re-enter password">
+            <button type="button" class="password-toggle" aria-label="Show password">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Terms checkbox -->
+        <div class="checkbox-group">
+          <input type="checkbox" id="terms">
+          <label class="checkbox-label" for="terms">
+            I agree to the <a href="#">Terms &amp; Conditions</a>
+          </label>
+        </div>
+
+        <!-- Create Account button -->
+        <button type="submit" class="create-account-btn">Create Account</button>
+
+        <!-- Divider -->
+        <div class="or-divider">
+          <span class="line"></span>
+          <span class="text">OR</span>
+          <span class="line"></span>
+        </div>
+
+        <!-- Social signup -->
+        <div class="social-buttons">
+          <button type="button" class="social-btn">
+            <svg viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"></path>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"></path>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
+            </svg>
+            Google
+          </button>
+          <button type="button" class="social-btn">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 4.51 7.59 9.05 7.31c1.33.07 2.16.68 2.92.73 1.1-.4 2.21-.59 3.37-.43 1.5.19 2.62.83 3.32 1.88-2.89 1.77-2.36 5.67.48 6.82-.55 1.5-1.23 2.97-2.09 3.97zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"></path>
+            </svg>
+            Apple
+          </button>
+        </div>
+
+        <!-- Sign in link -->
+        <p class="signin-link">
+          Already have an account? <a href="#">Sign In</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
