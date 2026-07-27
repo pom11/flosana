@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meal Catalog — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .catalog-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+      justify-content: space-between;
+    }
+
+    .catalog-appbar h1 {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+    }
+
+    .search-btn {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: var(--text-secondary);
+      border-radius: var(--radius-full);
+    }
+
+    .search-btn:hover {
+      background: var(--bg-dark);
+    }
+
+    /* ── Scrollable content ── */
+    .catalog-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: calc(var(--nav-height) + var(--space-6));
+    }
+
+    /* ── Filter chips ── */
+    .filter-chips {
+      display: flex;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--safe-area-x);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .filter-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-full);
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .filter-chip.active {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+
+    .filter-chip .emoji {
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    /* ── Section title ── */
+    .section-title {
+      padding: var(--space-2) var(--safe-area-x) var(--space-2);
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+    }
+
+    /* ── Meal grid ── */
+    .meal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+      padding: 0 var(--safe-area-x) var(--space-4);
+    }
+
+    .meal-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-s);
+      overflow: hidden;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .meal-card:hover {
+      box-shadow: var(--shadow-m);
+      transform: translateY(-1px);
+    }
+
+    .meal-card-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 48px;
+      position: relative;
+    }
+
+    .calories-badge {
+      position: absolute;
+      top: var(--space-1);
+      right: var(--space-1);
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      padding: 2px var(--space-1);
+      border-radius: var(--radius-full);
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .meal-card-body {
+      padding: var(--space-2) var(--space-2) var(--space-3);
+    }
+
+    .meal-name {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+
+    .meal-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meal-price {
+      font-size: var(--h3-size);
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    .meal-tag {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+      background: rgba(46, 125, 50, 0.08);
+      color: var(--color-primary);
+    }
+
+    /* ── Bottom nav ── */
+    .bottom-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-1);
+    }
+
+    .bottom-nav-item.active {
+      color: var(--color-primary);
+    }
+
+    .bottom-nav-item .icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+
+    <!-- App bar -->
+    <div class="catalog-appbar">
+      <h1>Meal Catalog</h1>
+      <button class="search-btn" aria-label="Search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="catalog-scroll">
+
+      <!-- Filter chips -->
+      <div class="filter-chips">
+        <button class="filter-chip">
+          <span class="emoji">🥗</span> Vegan
+        </button>
+        <button class="filter-chip active">
+          <span class="emoji">💪</span> High-Protein
+        </button>
+        <button class="filter-chip">
+          <span class="emoji">🌿</span> Low-Carb
+        </button>
+        <button class="filter-chip">
+          <span class="emoji">🥑</span> Keto
+        </button>
+        <button class="filter-chip">
+          <span class="emoji">🇪🇸</span> Spanish
+        </button>
+        <button class="filter-chip">
+          <span class="emoji">🍽️</span> All Meals
+        </button>
+      </div>
+
+      <!-- Section title -->
+      <div class="section-title">High-Protein Meals</div>
+
+      <!-- Meal grid -->
+      <div class="meal-grid">
+
+        <!-- Card 1 -->
+        <div class="meal-card">
+          <div class="meal-card-img" style="background: linear-gradient(135deg, #a8e063, #56ab2f);">
+            🍗
+            <span class="calories-badge">420 kcal</span>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-name">Grilled Chicken &amp; Quinoa Bowl</div>
+            <div class="meal-meta">
+              <span class="meal-price">&euro;9.99</span>
+              <span class="meal-tag">High-Protein</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="meal-card">
+          <div class="meal-card-img" style="background: linear-gradient(135deg, #f7971e, #ffd200);">
+            🐟
+            <span class="calories-badge">380 kcal</span>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-name">Pan-Seared Salmon</div>
+            <div class="meal-meta">
+              <span class="meal-price">&euro;12.49</span>
+              <span class="meal-tag">High-Protein</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="meal-card">
+          <div class="meal-card-img" style="background: linear-gradient(135deg, #ee9ca7, #ffdde1);">
+            🥩
+            <span class="calories-badge">510 kcal</span>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-name">Beef Steak &amp; Sweet Potato</div>
+            <div class="meal-meta">
+              <span class="meal-price">&euro;13.99</span>
+              <span class="meal-tag">High-Protein</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="meal-card">
+          <div class="meal-card-img" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+            🥚
+            <span class="calories-badge">290 kcal</span>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-name">Egg White Omelette</div>
+            <div class="meal-meta">
+              <span class="meal-price">&euro;7.49</span>
+              <span class="meal-tag">High-Protein</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 5 -->
+        <div class="meal-card">
+          <div class="meal-card-img" style="background: linear-gradient(135deg, #43cea2, #185a9d);">
+            🍤
+            <span class="calories-badge">350 kcal</span>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-name">Shrimp Stir-Fry</div>
+            <div class="meal-meta">
+              <span class="meal-price">&euro;11.99</span>
+              <span class="meal-tag">High-Protein</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 6 -->
+        <div class="meal-card">
+          <div class="meal-card-img" style="background: linear-gradient(135deg, #ffecd2, #fcb69f);">
+            🥪
+            <span class="calories-badge">460 kcal</span>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-name">Turkey &amp; Avocado Wrap</div>
+            <div class="meal-meta">
+              <span class="meal-price">&euro;8.99</span>
+              <span class="meal-tag">High-Protein</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 7 -->
+        <div class="meal-card">
+          <div class="meal-card-img" style="background: linear-gradient(135deg, #a18cd1, #fbc2eb);">
+            🍣
+            <span class="calories-badge">320 kcal</span>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-name">Tuna Poke Bowl</div>
+            <div class="meal-meta">
+              <span class="meal-price">&euro;10.99</span>
+              <span class="meal-tag">High-Protein</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 8 -->
+        <div class="meal-card">
+          <div class="meal-card-img" style="background: linear-gradient(135deg, #89f7fe, #66a6ff);">
+            🥗
+            <span class="calories-badge">280 kcal</span>
+          </div>
+          <div class="meal-card-body">
+            <div class="meal-name">Greek Chicken Salad</div>
+            <div class="meal-meta">
+              <span class="meal-price">&euro;8.49</span>
+              <span class="meal-tag">High-Protein</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </span>
+        Home
+      </a>
+      <a class="bottom-nav-item active" href="#">
+        <span class="icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </span>
+        Explore
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </span>
+        Orders
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </span>
+        Favorites
+      </a>
+      <a class="bottom-nav-item" href="#">
+        <span class="icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+        </span>
+        Profile
+      </a>
+    </div>
+
+  </div>
+</body>
+</html>
