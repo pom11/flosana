@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pickup Location — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ── Screen shell ── */
+    body {
+      background: var(--bg-dark);
+    }
+
+    .pickup-screen {
+      max-width: var(--viewport-width);
+      margin: 0 auto;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .pickup-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .pickup-appbar-title {
+      font-size: var(--h1-size);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* ── Map placeholder strip ── */
+    .map-strip {
+      width: 100%;
+      height: 180px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #C8E6C9 0%, #A5D6A7 30%, #81C784 60%, #66BB6A 100%);
+    }
+
+    /* Grid lines simulating a map */
+    .map-strip::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.15) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.15) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* Roads */
+    .map-road {
+      position: absolute;
+      background: rgba(255,255,255,0.35);
+      border-radius: 2px;
+    }
+    .map-road-h {
+      height: 6px;
+      width: 100%;
+      left: 0;
+    }
+    .map-road-v {
+      width: 6px;
+      height: 100%;
+      top: 0;
+    }
+
+    .map-pin {
+      position: absolute;
+      width: 40px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      filter: drop-shadow(0 3px 6px rgba(0,0,0,0.25));
+      cursor: pointer;
+      z-index: 2;
+      transition: transform 0.15s ease;
+    }
+
+    .map-pin:hover {
+      transform: scale(1.1);
+    }
+
+    .map-pin.selected {
+      transform: scale(1.15);
+    }
+
+    .map-pin .pin-dot {
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      border: 2px solid white;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .map-pin.active .pin-dot {
+      background: var(--color-accent);
+      width: 14px;
+      height: 14px;
+    }
+
+    /* ── Location list ── */
+    .pickup-content {
+      padding: var(--space-6) var(--safe-area-x) var(--space-6);
+      flex: 1;
+    }
+
+    .pickup-list-title {
+      font-size: var(--h2-size);
+      font-weight: 600;
+      margin-bottom: var(--space-4);
+      color: var(--text-primary);
+    }
+
+    .location-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-s);
+      padding: var(--space-4);
+      margin-bottom: var(--space-3);
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .location-card:hover {
+      box-shadow: var(--shadow-m);
+    }
+
+    .location-card.selected {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.12), var(--shadow-m);
+    }
+
+    /* Radio circle */
+    .radio-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease;
+    }
+
+    .location-card.selected .radio-circle {
+      border-color: var(--color-primary);
+    }
+
+    .radio-circle::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      transform: scale(0);
+      transition: transform 0.15s ease;
+    }
+
+    .location-card.selected .radio-circle::after {
+      transform: scale(1);
+    }
+
+    .location-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .location-name {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .location-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-1);
+    }
+
+    .location-meta-item {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    .meta-separator {
+      color: var(--text-muted);
+      font-size: var(--caption-size);
+    }
+
+    /* Macro badge */
+    .macro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px var(--space-2);
+      border-radius: var(--radius-s);
+      font-size: var(--caption-size);
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .macro-ready {
+      background: rgba(56, 142, 60, 0.1);
+      color: var(--color-success);
+    }
+
+    /* ── Confirm button ── */
+    .pickup-action {
+      padding: var(--space-4) var(--safe-area-x);
+      padding-bottom: calc(var(--space-4) + var(--safe-area-x));
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: sticky;
+      bottom: 0;
+      z-index: 100;
+    }
+
+    .btn-confirm {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      border: none;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--bg-secondary);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      box-shadow: var(--shadow-m);
+      letter-spacing: 0.3px;
+    }
+
+    .btn-confirm:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-confirm:active {
+      filter: brightness(0.9);
+    }
+
+    .btn-confirm.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      filter: none;
+    }
+
+    /* ── Map label ── */
+    .map-label {
+      position: absolute;
+      bottom: var(--space-3);
+      left: var(--space-3);
+      background: rgba(255,255,255,0.9);
+      border-radius: var(--radius-s);
+      padding: var(--space-1) var(--space-2);
+      font-size: var(--caption-size);
+      font-weight: 600;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-xs);
+      z-index: 2;
+    }
+
+    /* ── Footer hint ── */
+    .pickup-footer-hint {
+      text-align: center;
+      padding: var(--space-2) 0 0;
+      font-size: var(--caption-size);
+      color: var(--text-muted);
+    }
+
+    /* ── Interactive JS ── */
+    .location-card[onclick] {
+      -webkit-tap-highlight-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="pickup-screen">
+
+    <!-- App bar -->
+    <div class="pickup-appbar">
+      <span class="pickup-appbar-title">Choose pickup point</span>
+    </div>
+
+    <!-- Map placeholder with 2 pins -->
+    <div class="map-strip">
+      <!-- Roads -->
+      <div class="map-road map-road-h" style="top: 40%"></div>
+      <div class="map-road map-road-h" style="top: 72%"></div>
+      <div class="map-road map-road-v" style="left: 35%"></div>
+      <div class="map-road map-road-v" style="left: 68%"></div>
+      <div class="map-road map-road-h" style="top: 55%; width: 40%; left: 35%"></div>
+
+      <!-- Pin 1: Flo Santa Cruz (selected) -->
+      <div class="map-pin selected active" onclick="selectLocation(0)" aria-label="Flo Santa Cruz">
+        📍
+        <span class="pin-dot"></span>
+      </div>
+
+      <!-- Pin 2: Flo La Laguna -->
+      <div class="map-pin" onclick="selectLocation(1)" aria-label="Flo La Laguna">
+        📍
+        <span class="pin-dot"></span>
+      </div>
+
+      <div class="map-label">Map view</div>
+    </div>
+
+    <!-- Location list -->
+    <div class="pickup-content">
+      <h2 class="pickup-list-title">Nearby Flo locations</h2>
+
+      <!-- Card 1: Flo Santa Cruz (selected by default) -->
+      <div class="location-card selected" id="location-0" onclick="selectLocation(0)">
+        <div class="radio-circle"></div>
+        <div class="location-info">
+          <div class="location-name">Flo Santa Cruz</div>
+          <div class="location-meta">
+            <span class="location-meta-item">open</span>
+            <span class="meta-separator">·</span>
+            <span class="location-meta-item">0.8 km</span>
+            <span class="meta-separator">·</span>
+            <span class="macro-badge macro-ready">ready 20 min</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Flo La Laguna -->
+      <div class="location-card" id="location-1" onclick="selectLocation(1)">
+        <div class="radio-circle"></div>
+        <div class="location-info">
+          <div class="location-name">Flo La Laguna</div>
+          <div class="location-meta">
+            <span class="location-meta-item">open</span>
+            <span class="meta-separator">·</span>
+            <span class="location-meta-item">4.2 km</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom action bar -->
+    <div class="pickup-action">
+      <button class="btn-confirm" id="btn-confirm" onclick="confirmPickup()">
+        Confirm pickup
+      </button>
+      <div class="pickup-footer-hint">Select a location to continue</div>
+    </div>
+
+  </div>
+
+  <script>
+    let selected = 0;
+
+    function selectLocation(index) {
+      selected = index;
+
+      // Update card visuals
+      document.querySelectorAll('.location-card').forEach(function(card, i) {
+        if (i === index) {
+          card.classList.add('selected');
+        } else {
+          card.classList.remove('selected');
+        }
+      });
+
+      // Update map pin visuals
+      var pins = document.querySelectorAll('.map-pin');
+      pins.forEach(function(pin, i) {
+        if (i === index) {
+          pin.classList.add('selected', 'active');
+        } else {
+          pin.classList.remove('selected', 'active');
+        }
+      });
+
+      // Update button text
+      var name = index === 0 ? 'Flo Santa Cruz' : 'Flo La Laguna';
+      var hint = document.querySelector('.pickup-footer-hint');
+      hint.textContent = name + ' selected';
+    }
+
+    function confirmPickup() {
+      var name = selected === 0 ? 'Flo Santa Cruz' : 'Flo La Laguna';
+      alert('Pickup confirmed: ' + name);
+    }
+  </script>
+</body>
+</html>
