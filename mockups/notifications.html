@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flosana — Notifications</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ── Page chrome ── */
+    .screen {
+      max-width: var(--viewport-width);
+      margin: 0 auto;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: calc(var(--nav-height) + 34px);
+    }
+
+    /* ── App bar ── */
+    .app-bar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .app-bar-title {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+    }
+    .app-bar-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+    }
+    .badge-count {
+      background: var(--color-error);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-full);
+      margin-left: 4px;
+    }
+
+    /* ── Notification groups ── */
+    .notification-group {
+      padding: var(--space-3) var(--safe-area-x);
+    }
+    .group-label {
+      font-size: var(--label-size);
+      font-weight: var(--label-weight);
+      letter-spacing: var(--label-tracking);
+      text-transform: var(--label-case);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-2);
+    }
+
+    /* ── Notification row ── */
+    .notification-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      border-radius: var(--radius-m);
+      background: var(--bg-secondary);
+      margin-bottom: 2px;
+      position: relative;
+      transition: background 0.15s ease;
+    }
+    .notification-row:active {
+      background: var(--bg-dark);
+    }
+
+    /* Unread state */
+    .notification-row.unread {
+      background: rgba(46, 125, 50, 0.04);
+    }
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-success);
+      flex-shrink: 0;
+      margin-top: 6px;
+      margin-right: 0;
+    }
+
+    /* Icon circle */
+    .notif-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-m);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .notif-icon.order {
+      background: rgba(46, 125, 50, 0.1);
+    }
+    .notif-icon.promo {
+      background: rgba(255, 111, 0, 0.1);
+    }
+    .notif-icon.reminder {
+      background: rgba(0, 137, 123, 0.1);
+    }
+    .notif-icon.system {
+      background: rgba(117, 117, 117, 0.1);
+    }
+
+    .notif-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .notif-title {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      line-height: var(--body-small-line);
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+    .notif-subtitle {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      line-height: var(--body-small-line);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .notif-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .notif-time {
+      font-size: var(--caption-size);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* ── See All row ── */
+    .see-all {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-3) var(--safe-area-x);
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--color-primary);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      margin: 0 var(--safe-area-x);
+      cursor: pointer;
+    }
+    .see-all:active {
+      background: var(--bg-dark);
+    }
+
+    /* ── Empty state (hidden by default) ── */
+    .empty-state {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-16) var(--safe-area-x);
+      text-align: center;
+    }
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: var(--space-4);
+    }
+    .empty-state .title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      margin-bottom: var(--space-2);
+    }
+    .empty-state .description {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <!-- App Bar -->
+    <header class="app-bar">
+      <button class="app-bar-btn" aria-label="Back">←</button>
+      <span class="app-bar-title">Notifications</span>
+      <button class="app-bar-btn" aria-label="Mark all read">
+        <span style="font-size: 13px; font-weight: 600; color: var(--color-primary);">Done</span>
+      </button>
+    </header>
+
+    <!-- Today -->
+    <section class="notification-group">
+      <div class="group-label">Today</div>
+
+      <!-- Order notification — unread -->
+      <div class="notification-row unread">
+        <span class="unread-dot"></span>
+        <div class="notif-icon order">🛵</div>
+        <div class="notif-content">
+          <div class="notif-title">Your order is on the way!</div>
+          <div class="notif-subtitle">Açaí Tropical Bowl from Green Kitchen is being delivered by Carlos. ETA: 18 min.</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">12:42 PM</span>
+        </div>
+      </div>
+
+      <!-- Promo notification — unread -->
+      <div class="notification-row unread">
+        <span class="unread-dot"></span>
+        <div class="notif-icon promo">🏷</div>
+        <div class="notif-content">
+          <div class="notif-title">20% off your next 3 orders</div>
+          <div class="notif-subtitle">Use code FRESVA20 — valid until Aug 5. Stacks with your weekly plan.</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">11:05 AM</span>
+        </div>
+      </div>
+
+      <!-- Reminder notification — unread -->
+      <div class="notification-row unread">
+        <span class="unread-dot"></span>
+        <div class="notif-icon reminder">🔔</div>
+        <div class="notif-content">
+          <div class="notif-title">Thursday meal not planned yet</div>
+          <div class="notif-subtitle">Your weekly plan has a gap. Browse 24 fresh meals from local chefs.</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">9:30 AM</span>
+        </div>
+      </div>
+
+      <!-- System notification — read -->
+      <div class="notification-row">
+        <span class="unread-dot" style="visibility: hidden;"></span>
+        <div class="notif-icon system">🛵</div>
+        <div class="notif-content">
+          <div class="notif-title">Order delivered successfully</div>
+          <div class="notif-subtitle">Breakfast Bowl from La Canaria was delivered. Enjoy your meal!</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">8:15 AM</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- See All divider -->
+    <div class="see-all">Show 12 older notifications</div>
+
+    <!-- Earlier -->
+    <section class="notification-group" style="padding-top: var(--space-4);">
+      <div class="group-label">Earlier</div>
+
+      <!-- Order update — read -->
+      <div class="notification-row">
+        <span class="unread-dot" style="visibility: hidden;"></span>
+        <div class="notif-icon order">🛵</div>
+        <div class="notif-content">
+          <div class="notif-title">Order confirmed</div>
+          <div class="notif-subtitle">#1842 — Coconut Quinoa Salad confirmed. Preparing now at Island Roots.</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">Yesterday</span>
+        </div>
+      </div>
+
+      <!-- Promo — read -->
+      <div class="notification-row">
+        <span class="unread-dot" style="visibility: hidden;"></span>
+        <div class="notif-icon promo">🏷</div>
+        <div class="notif-content">
+          <div class="notif-title">New restaurant: Mar & Tierra</div>
+          <div class="notif-subtitle">Canarian fusion bowls just landed. Try your first order for €12.99.</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">Yesterday</span>
+        </div>
+      </div>
+
+      <!-- Reminder — read -->
+      <div class="notification-row">
+        <span class="unread-dot" style="visibility: hidden;"></span>
+        <div class="notif-icon reminder">🔔</div>
+        <div class="notif-content">
+          <div class="notif-title">Weekly plan starts Monday</div>
+          <div class="notif-subtitle">Don't forget to update your Monday–Friday meals by Sunday night.</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">Mon</span>
+        </div>
+      </div>
+
+      <!-- System — read -->
+      <div class="notification-row">
+        <span class="unread-dot" style="visibility: hidden;"></span>
+        <div class="notif-icon system">🛵</div>
+        <div class="notif-content">
+          <div class="notif-title">Your streak is on fire! 🔥</div>
+          <div class="notif-subtitle">14-day streak unlocked. You earned 50 bonus points.</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">Sun</span>
+        </div>
+      </div>
+
+      <!-- Promo — read -->
+      <div class="notification-row">
+        <span class="unread-dot" style="visibility: hidden;"></span>
+        <div class="notif-icon promo">🏷</div>
+        <div class="notif-content">
+          <div class="notif-title">Refer a friend, get €10</div>
+          <div class="notif-subtitle">Both of you earn €10 credit when they place their first order.</div>
+        </div>
+        <div class="notif-meta">
+          <span class="notif-time">Sat</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <a class="bottom-nav-item" href="#">
+      <span class="icon">🏠</span>
+      Home
+    </a>
+    <a class="bottom-nav-item" href="#">
+      <span class="icon">🍽</span>
+      Menu
+    </a>
+    <a class="bottom-nav-item" href="#">
+      <span class="icon">📋</span>
+      Plan
+    </a>
+    <a class="bottom-nav-item active" href="#">
+      <span class="icon">👤</span>
+      Profile
+    </a>
+  </nav>
+</body>
+</html>
