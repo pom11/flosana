@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flosana - Invite & Earn</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    :root {
+      --nav-height: 64px;
+      --safe-area-x: var(--space-4);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: #d6d6d6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: var(--space-4);
+    }
+
+    .phone-frame {
+      width: 390px;
+      height: 844px;
+      background: var(--bg-primary);
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.15);
+    }
+
+    /* ── AppBar ── */
+    .app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-4) var(--safe-area-x);
+      padding-top: calc(var(--space-4) + 12px);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      height: calc(var(--space-10) + 12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .app-bar-back {
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      color: var(--text-primary);
+      font-size: 20px;
+    }
+
+    .app-bar-back:hover {
+      background: var(--bg-dark);
+    }
+
+    .app-bar-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+    }
+
+    .app-bar-spacer {
+      width: 36px;
+    }
+
+    /* ── Scrollable content ── */
+    .content {
+      overflow-y: auto;
+      padding-bottom: calc(var(--nav-height) + var(--space-6));
+      height: calc(100% - calc(var(--space-10) + 12px));
+    }
+
+    /* ── Hero card ── */
+    .hero-card {
+      margin: var(--space-4) var(--safe-area-x);
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 50%, var(--color-secondary) 100%);
+      border-radius: var(--radius-m);
+      padding: var(--space-6) var(--space-4);
+      color: white;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 120px;
+      height: 120px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+    }
+
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      left: -20px;
+      width: 80px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+    }
+
+    .hero-title {
+      font-size: var(--display-size);
+      font-weight: var(--display-weight);
+      margin-bottom: var(--space-2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-subtitle {
+      font-size: var(--body-size);
+      opacity: 0.9;
+      margin-bottom: var(--space-5);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Code box ── */
+    .code-box {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      border: 2px dashed rgba(255, 255, 255, 0.5);
+      border-radius: var(--radius-s);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-4);
+      position: relative;
+      z-index: 1;
+    }
+
+    .code-text {
+      font-size: var(--h1-size);
+      font-weight: var(--h1-weight);
+      letter-spacing: 3px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: var(--space-2);
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .btn-copy,
+    .btn-share {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-s);
+      border: none;
+      font-family: var(--font-family);
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-copy {
+      background: white;
+      color: var(--color-primary);
+    }
+
+    .btn-share {
+      background: rgba(255, 255, 255, 0.25);
+      color: white;
+    }
+
+    .btn-copy:hover,
+    .btn-share:hover {
+      opacity: 0.85;
+      transform: scale(1.03);
+    }
+
+    .btn-icon {
+      font-size: 16px;
+    }
+
+    /* ── How it works ── */
+    .how-section {
+      padding: var(--space-4) var(--safe-area-x);
+    }
+
+    .section-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+      margin-bottom: var(--space-3);
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .step-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      padding: var(--space-3) var(--space-4);
+      box-shadow: var(--shadow-s);
+    }
+
+    .step-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .step-icon.green {
+      background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    }
+
+    .step-icon.orange {
+      background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+    }
+
+    .step-icon.teal {
+      background: linear-gradient(135deg, #E0F2F1, #B2DFDB);
+    }
+
+    .step-text {
+      flex: 1;
+    }
+
+    .step-text strong {
+      display: block;
+      font-size: var(--body-size);
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .step-text span {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    /* ── Progress row ── */
+    .progress-card {
+      margin: var(--space-2) var(--safe-area-x) var(--space-4);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-s);
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-3);
+    }
+
+    .progress-label {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .progress-badge {
+      font-size: var(--body-small-size);
+      color: var(--color-primary);
+      background: #E8F5E9;
+      padding: 2px var(--space-2);
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .progress-stats {
+      display: flex;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+
+    .stat-chip {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-1);
+      padding: var(--space-2) var(--space-2);
+      background: var(--bg-dark);
+      border-radius: var(--radius-s);
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .stat-chip .stat-icon {
+      font-size: 16px;
+    }
+
+    .progress-bar-track {
+      height: 8px;
+      background: var(--bg-dark);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 40%;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+      border-radius: 4px;
+    }
+
+    .progress-bar-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: var(--space-1);
+      text-align: right;
+    }
+
+    /* ── Redeem section ── */
+    .redeem-section {
+      margin: 0 var(--safe-area-x) var(--space-4);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      padding: var(--space-4);
+      box-shadow: var(--shadow-s);
+    }
+
+    .redeem-title {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: var(--space-1);
+    }
+
+    .redeem-desc {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-3);
+    }
+
+    .redeem-row {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .redeem-input {
+      flex: 1;
+      padding: var(--space-2) var(--space-3);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-s);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .redeem-input:focus {
+      border-color: var(--color-primary);
+    }
+
+    .redeem-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-apply {
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-s);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-apply:hover {
+      opacity: 0.85;
+    }
+
+    /* ── Friends list ── */
+    .friends-section {
+      padding: 0 var(--safe-area-x) var(--space-4);
+    }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .friend-row:last-child {
+      border-bottom: none;
+    }
+
+    .friend-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 600;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .friend-avatar.av1 {
+      background: linear-gradient(135deg, #66BB6A, #43A047);
+    }
+
+    .friend-avatar.av2 {
+      background: linear-gradient(135deg, #42A5F5, #1E88E5);
+    }
+
+    .friend-info {
+      flex: 1;
+    }
+
+    .friend-name {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .friend-date {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    .friend-earned {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--color-success);
+      background: #E8F5E9;
+      padding: 2px var(--space-2);
+      border-radius: 10px;
+    }
+
+    /* ── Bottom nav ── */
+    .bottom-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-1);
+      background: none;
+      border: none;
+      font-family: var(--font-family);
+    }
+
+    .bottom-nav-item.active {
+      color: var(--color-primary);
+    }
+
+    .bottom-nav-item .icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- App bar -->
+    <div class="app-bar">
+      <button class="app-bar-back" aria-label="Go back">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="app-bar-title">Invite &amp; earn</div>
+      <div class="app-bar-spacer"></div>
+    </div>
+
+    <div class="content">
+      <!-- Hero card -->
+      <div class="hero-card">
+        <div class="hero-title">Give 10, get 10</div>
+        <div class="hero-subtitle">Share your code. When a friend joins, you both get 10 credit.</div>
+        <div class="code-box">
+          <div class="code-text">FLO-ANA10</div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-copy">
+            <span class="btn-icon">📋</span> Copy code
+          </button>
+          <button class="btn-share">
+            <span class="btn-icon">↗️</span> Share
+          </button>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="how-section">
+        <div class="section-title">How it works</div>
+        <div class="steps">
+          <div class="step-row">
+            <div class="step-icon green">📤</div>
+            <div class="step-text">
+              <strong>Share your code</strong>
+              <span>Send your unique invite code to friends</span>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-icon orange">🤝</div>
+            <div class="step-text">
+              <strong>Friend signs up</strong>
+              <span>Your friend enters the code when they join</span>
+            </div>
+          </div>
+          <div class="step-row">
+            <div class="step-icon teal">🎉</div>
+            <div class="step-text">
+              <strong>Both get 10</strong>
+              <span>Credit lands in both your accounts instantly</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress card -->
+      <div class="progress-card">
+        <div class="progress-header">
+          <div class="progress-label">Your progress</div>
+          <div class="progress-badge">2 friends joined</div>
+        </div>
+        <div class="progress-stats">
+          <div class="stat-chip">
+            <span class="stat-icon">👥</span>
+            2 friends
+          </div>
+          <div class="stat-chip">
+            <span class="stat-icon">💰</span>
+            20 earned
+          </div>
+          <div class="stat-chip">
+            <span class="stat-icon">🎯</span>
+            3 to go
+          </div>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill"></div>
+        </div>
+        <div class="progress-bar-label">2 of 5 — earn a free week at 5!</div>
+      </div>
+
+      <!-- Redeem a code -->
+      <div class="redeem-section">
+        <div class="redeem-title">Redeem a code</div>
+        <div class="redeem-desc">Got an invite from a friend? Enter it here.</div>
+        <div class="redeem-row">
+          <input type="text" class="redeem-input" placeholder="Enter code...">
+          <button class="btn-apply">Apply</button>
+        </div>
+      </div>
+
+      <!-- Recent friends -->
+      <div class="friends-section">
+        <div class="section-title">Recent referrals</div>
+        <div class="friend-row">
+          <div class="friend-avatar av1">L</div>
+          <div class="friend-info">
+            <div class="friend-name">Laura M.</div>
+            <div class="friend-date">Joined July 25</div>
+          </div>
+          <div class="friend-earned">+10</div>
+        </div>
+        <div class="friend-row">
+          <div class="friend-avatar av2">D</div>
+          <div class="friend-info">
+            <div class="friend-name">David R.</div>
+            <div class="friend-date">Joined July 22</div>
+          </div>
+          <div class="friend-earned">+10</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <button class="bottom-nav-item">
+        <span class="icon">🏠</span>
+        Home
+      </button>
+      <button class="bottom-nav-item">
+        <span class="icon">🍽️</span>
+        Menu
+      </button>
+      <button class="bottom-nav-item">
+        <span class="icon">📅</span>
+        Plan
+      </button>
+      <button class="bottom-nav-item">
+        <span class="icon">🎁</span>
+        Earn
+      </button>
+      <button class="bottom-nav-item active">
+        <span class="icon">👤</span>
+        Profile
+      </button>
+    </div>
+  </div>
+</body>
+</html>
