@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flosana — Checkout</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    /* ── Page chrome ── */
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .checkout-screen {
+      position: relative;
+      width: 100%;
+      max-width: var(--viewport-width);
+      height: 844px;
+      background: var(--bg-primary);
+      border-radius: var(--radius-l);
+      box-shadow: var(--shadow-l);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Status bar placeholder ── */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      font-size: var(--caption-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .status-bar .time { font-size: 13px; font-weight: 600; }
+    .status-bar .icons { font-size: 16px; letter-spacing: 4px; }
+
+    /* ── App bar ── */
+    .app-bar {
+      position: relative;
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+    }
+
+    .app-bar .back-btn {
+      font-size: 20px;
+      margin-right: var(--space-3);
+      cursor: pointer;
+      color: var(--color-primary);
+      background: none;
+      border: none;
+      padding: var(--space-1);
+    }
+
+    .app-bar h1 {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+      line-height: var(--h2-line);
+    }
+
+    /* ── Scrollable content ── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: var(--space-10);
+    }
+
+    /* ── Section ── */
+    .section {
+      padding: var(--space-4) var(--safe-area-x);
+    }
+
+    .section-title {
+      font-size: var(--body-small-size);
+      font-weight: var(--body-small-weight);
+      text-transform: var(--label-case);
+      letter-spacing: var(--label-tracking);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-3);
+    }
+
+    /* ── Fulfillment cards ── */
+    .fulfillment-cards {
+      display: flex;
+      gap: var(--space-3);
+    }
+
+    .fulfillment-card {
+      flex: 1;
+      padding: var(--space-4) var(--space-3);
+      border-radius: var(--radius-m);
+      border: 1.5px solid var(--border);
+      background: var(--bg-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fulfillment-card.active {
+      border-color: var(--color-primary);
+      background: rgba(46, 125, 50, 0.04);
+      box-shadow: 0 0 0 1px var(--color-primary);
+    }
+
+    .fulfillment-card .icon {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .fulfillment-card .label {
+      font-size: var(--body-size);
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .fulfillment-card .sublabel {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+    }
+
+    .fulfillment-card .check {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border);
+      margin-top: var(--space-1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+
+    .fulfillment-card.active .check {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: white;
+    }
+
+    /* ── Address card ── */
+    .address-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      border: 1px solid var(--border);
+      padding: var(--space-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-3);
+    }
+
+    .address-info {
+      flex: 1;
+    }
+
+    .address-label {
+      font-size: var(--caption-size);
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--space-1);
+    }
+
+    .address-text {
+      font-size: var(--body-size);
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--text-primary);
+    }
+
+    .change-link {
+      color: var(--color-primary);
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    /* ── Time slot chips ── */
+    .time-slots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .time-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-full);
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .time-chip.active {
+      background: var(--color-primary);
+      color: white;
+      border-color: var(--color-primary);
+    }
+
+    .time-chip.asap {
+      font-weight: 600;
+    }
+
+    /* ── Payment card ── */
+    .payment-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      border: 1px solid var(--border);
+      padding: var(--space-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .payment-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex: 1;
+    }
+
+    .card-icon {
+      width: 40px;
+      height: 28px;
+      border-radius: var(--radius-xs);
+      background: linear-gradient(135deg, #1a1f71, #2e3192);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .card-details .card-type {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-details .card-number {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+    }
+
+    /* ── Order summary ── */
+    .order-summary {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      border: 1px solid var(--border);
+      padding: var(--space-4);
+    }
+
+    .order-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-2) 0;
+      font-size: var(--body-size);
+    }
+
+    .order-line .item-name {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      color: var(--text-primary);
+    }
+
+    .order-line .qty {
+      color: var(--text-secondary);
+      font-size: var(--body-small-size);
+    }
+
+    .order-line .price {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .order-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: var(--space-2) 0;
+    }
+
+    .order-line.subtotal {
+      color: var(--text-secondary);
+    }
+
+    .order-line.total {
+      font-weight: 700;
+      font-size: var(--h3-size);
+      padding-top: var(--space-3);
+    }
+
+    .order-line.total .price {
+      font-weight: 700;
+      color: var(--color-primary);
+    }
+
+    /* ── Sticky place-order bar ── */
+    .place-order-bar {
+      position: sticky;
+      bottom: 0;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      padding: var(--space-3) var(--safe-area-x);
+      padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+      flex-shrink: 0;
+    }
+
+    .place-order-btn {
+      width: 100%;
+      height: 52px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: white;
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      transition: filter 0.15s ease;
+    }
+
+    .place-order-btn:hover {
+      filter: brightness(0.93);
+    }
+
+    .place-order-btn .price {
+      font-weight: 400;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="checkout-screen">
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">📶 🔋</span>
+    </div>
+
+    <!-- App bar -->
+    <div class="app-bar">
+      <button class="back-btn">←</button>
+      <h1>Checkout</h1>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="content">
+      <!-- Fulfillment -->
+      <div class="section">
+        <div class="section-title">Fulfillment</div>
+        <div class="fulfillment-cards">
+          <div class="fulfillment-card active">
+            <span class="icon">🚚</span>
+            <span class="label">Delivery</span>
+            <span class="sublabel">25–35 min</span>
+            <span class="check">✓</span>
+          </div>
+          <div class="fulfillment-card">
+            <span class="icon">🏪</span>
+            <span class="label">Pickup</span>
+            <span class="sublabel">15 min</span>
+            <span class="check"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="section">
+        <div class="section-title">Delivery address</div>
+        <div class="address-card">
+          <div class="address-info">
+            <div class="address-label">Home</div>
+            <div class="address-text">C/ de San Agustín 12, 3ºB<br>38201 San Cristóbal de La Laguna</div>
+          </div>
+          <a class="change-link">Change</a>
+        </div>
+      </div>
+
+      <!-- Delivery time -->
+      <div class="section">
+        <div class="section-title">Delivery time</div>
+        <div class="time-slots">
+          <span class="time-chip active asap">ASAP</span>
+          <span class="time-chip">12:00</span>
+          <span class="time-chip">12:30</span>
+          <span class="time-chip">13:00</span>
+          <span class="time-chip">13:30</span>
+          <span class="time-chip">14:00</span>
+          <span class="time-chip">14:30</span>
+          <span class="time-chip">15:00</span>
+        </div>
+      </div>
+
+      <!-- Payment -->
+      <div class="section">
+        <div class="section-title">Payment</div>
+        <div class="payment-card">
+          <div class="payment-left">
+            <div class="card-icon">VISA</div>
+            <div class="card-details">
+              <div class="card-type">Visa</div>
+              <div class="card-number">•••• 4242</div>
+            </div>
+          </div>
+          <a class="change-link">Change</a>
+        </div>
+      </div>
+
+      <!-- Order summary -->
+      <div class="section">
+        <div class="section-title">Order summary</div>
+        <div class="order-summary">
+          <div class="order-line">
+            <span class="item-name">🥑 Avena canaria con plátano <span class="qty">×1</span></span>
+            <span class="price">€8.90</span>
+          </div>
+          <div class="order-line">
+            <span class="item-name">🥗 Ensalada mojarra <span class="qty">×1</span></span>
+            <span class="price">€11.50</span>
+          </div>
+          <div class="order-line">
+            <span class="item-name">🍊 Zumo de naranja natural <span class="qty">×2</span></span>
+            <span class="price">€5.00</span>
+          </div>
+          <div class="order-divider"></div>
+          <div class="order-line subtotal">
+            <span>Subtotal</span>
+            <span>€25.40</span>
+          </div>
+          <div class="order-line">
+            <span>Delivery fee</span>
+            <span>€2.90</span>
+          </div>
+          <div class="order-line">
+            <span>Service fee</span>
+            <span>€1.90</span>
+          </div>
+          <div class="order-divider"></div>
+          <div class="order-line total">
+            <span>Total</span>
+            <span class="price">€33.20</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky place-order bar -->
+    <div class="place-order-bar">
+      <button class="place-order-btn">
+        Place order <span class="price">· €33.20</span>
+      </button>
+    </div>
+  </div>
+</body>
+</html>
