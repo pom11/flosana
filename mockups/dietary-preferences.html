@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dietary Preferences &amp; Allergens — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-primary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .pref-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .pref-appbar h1 {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+    }
+
+    .pref-back-btn {
+      position: absolute;
+      left: var(--safe-area-x);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-primary);
+      padding: var(--space-1);
+      display: flex;
+      align-items: center;
+    }
+
+    /* ── Scrollable content ── */
+    .pref-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: calc(var(--nav-height) + var(--space-8));
+    }
+
+    /* ── Section headers ── */
+    .section {
+      padding: var(--space-4) var(--safe-area-x);
+    }
+
+    .section:last-child {
+      margin-bottom: var(--space-4);
+    }
+
+    .section-title {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+      margin-bottom: var(--space-1);
+    }
+
+    .section-subtitle {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-3);
+      line-height: var(--caption-line);
+    }
+
+    /* ── Goal selector chips ── */
+    .goal-chips {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .goal-chip {
+      flex: 1;
+      min-width: 0;
+      padding: var(--space-3) var(--space-2);
+      border-radius: var(--radius-m);
+      border: 1.5px solid var(--border);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .goal-chip:active {
+      transform: scale(0.97);
+    }
+
+    .goal-chip.selected {
+      border-color: var(--color-primary);
+      background: rgba(46, 125, 50, 0.06);
+      box-shadow: 0 0 0 1px var(--color-primary);
+    }
+
+    .goal-chip .goal-emoji {
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .goal-chip .goal-label {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .goal-chip.selected .goal-label {
+      color: var(--color-primary);
+    }
+
+    .goal-chip .goal-desc {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+    }
+
+    .goal-chip.selected .goal-desc {
+      color: var(--color-primary);
+    }
+
+    /* ── Diet toggle rows ── */
+    .diet-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .diet-row:last-child {
+      border-bottom: none;
+    }
+
+    .diet-row-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .diet-emoji {
+      font-size: 22px;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-dark);
+      border-radius: var(--radius-s);
+    }
+
+    .diet-label {
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .diet-desc {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    /* ── Toggle switch ── */
+    .toggle {
+      width: 48px;
+      height: 28px;
+      border-radius: var(--radius-full);
+      background: var(--border);
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+      border: none;
+      padding: 0;
+    }
+
+    .toggle.on {
+      background: var(--color-primary);
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-full);
+      background: white;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s ease;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .toggle.on::after {
+      transform: translateX(20px);
+    }
+
+    /* ── Allergen checklist ── */
+    .allergen-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-2);
+    }
+
+    .allergen-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-s);
+      border: 1.5px solid var(--border);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .allergen-item:active {
+      transform: scale(0.97);
+    }
+
+    .allergen-item.excluded {
+      border-color: var(--color-error);
+      background: rgba(211, 47, 47, 0.04);
+    }
+
+    .allergen-check {
+      width: 20px;
+      height: 20px;
+      border-radius: var(--radius-xs);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .allergen-item.excluded .allergen-check {
+      background: var(--color-error);
+      border-color: var(--color-error);
+    }
+
+    .allergen-check svg {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .allergen-item.excluded .allergen-check svg {
+      opacity: 1;
+    }
+
+    .allergen-emoji {
+      font-size: 18px;
+    }
+
+    .allergen-name {
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .allergen-item.excluded .allergen-name {
+      color: var(--color-error);
+      text-decoration: line-through;
+    }
+
+    /* ── Kcal stepper ── */
+    .kcal-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-s);
+      padding: var(--space-4);
+      text-align: center;
+    }
+
+    .kcal-value-wrap {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 4px;
+      margin-bottom: var(--space-4);
+    }
+
+    .kcal-number {
+      font-size: 48px;
+      font-weight: var(--h1-weight);
+      color: var(--color-primary);
+      line-height: 1;
+    }
+
+    .kcal-unit {
+      font-size: var(--h3-size);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .kcal-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-6);
+    }
+
+    .kcal-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .kcal-btn:active {
+      background: var(--bg-dark);
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .kcal-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .kcal-hint {
+      font-size: var(--caption-size);
+      color: var(--text-muted);
+      margin-top: var(--space-3);
+    }
+
+    /* ── Save button ── */
+    .save-section {
+      padding: var(--space-4) var(--safe-area-x);
+      padding-top: var(--space-2);
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: var(--space-3) var(--space-4);
+      border: none;
+      border-radius: var(--radius-m);
+      background: var(--color-primary);
+      color: white;
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+
+    .save-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    .save-btn:active {
+      transform: scale(0.98);
+    }
+
+    .save-btn .check-icon {
+      font-size: 18px;
+    }
+
+    /* ── Bottom nav ── */
+    .bottom-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-1);
+      background: none;
+      border: none;
+      font-family: var(--font-family);
+    }
+
+    .bottom-nav-item.active {
+      color: var(--color-primary);
+    }
+
+    .bottom-nav-item .icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: absolute;
+      bottom: calc(var(--nav-height) + var(--space-4));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text-primary);
+      color: white;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-full);
+      font-size: var(--body-small-size);
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- App bar: Preferences -->
+    <div class="pref-appbar">
+      <button class="pref-back-btn" aria-label="Back">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 18L9 12L15 6"/>
+        </svg>
+      </button>
+      <h1>Preferences</h1>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="pref-scroll">
+
+      <!-- ── Goal selector ── -->
+      <div class="section">
+        <h2 class="section-title">Your Goal</h2>
+        <p class="section-subtitle">We'll tailor your meals to match</p>
+        <div class="goal-chips">
+          <div class="goal-chip" data-goal="lose-fat">
+            <span class="goal-emoji">&#x1F3AF;</span>
+            <span class="goal-label">Lose fat</span>
+            <span class="goal-desc">Calorie deficit</span>
+          </div>
+          <div class="goal-chip" data-goal="build-muscle">
+            <span class="goal-emoji">&#x1F4AA;</span>
+            <span class="goal-label">Build muscle</span>
+            <span class="goal-desc">High protein</span>
+          </div>
+          <div class="goal-chip" data-goal="maintain">
+            <span class="goal-emoji">&#x26A1;</span>
+            <span class="goal-label">Maintain</span>
+            <span class="goal-desc">Balanced</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Diet toggles ── -->
+      <div class="section">
+        <h2 class="section-title">Diet Preferences</h2>
+        <p class="section-subtitle">Select one or more dietary style</p>
+
+        <div class="diet-row">
+          <div class="diet-row-left">
+            <span class="diet-emoji">&#x1F357;</span>
+            <div>
+              <div class="diet-label">High-protein</div>
+              <div class="diet-desc">More lean meats &amp; legumes</div>
+            </div>
+          </div>
+          <button class="toggle on" aria-label="High-protein toggle"></button>
+        </div>
+
+        <div class="diet-row">
+          <div class="diet-row-left">
+            <span class="diet-emoji">&#x1F96B;</span>
+            <div>
+              <div class="diet-label">Low-carb</div>
+              <div class="diet-desc">Fewer grains &amp; starches</div>
+            </div>
+          </div>
+          <button class="toggle" aria-label="Low-carb toggle"></button>
+        </div>
+
+        <div class="diet-row">
+          <div class="diet-row-left">
+            <span class="diet-emoji">&#x1F33F;</span>
+            <div>
+              <div class="diet-label">Vegan</div>
+              <div class="diet-desc">Plant-based only</div>
+            </div>
+          </div>
+          <button class="toggle" aria-label="Vegan toggle"></button>
+        </div>
+
+        <div class="diet-row">
+          <div class="diet-row-left">
+            <span class="diet-emoji">&#x1F95C;</span>
+            <div>
+              <div class="diet-label">Keto</div>
+              <div class="diet-desc">Very low-carb, high-fat</div>
+            </div>
+          </div>
+          <button class="toggle" aria-label="Keto toggle"></button>
+        </div>
+
+        <div class="diet-row">
+          <div class="diet-row-left">
+            <span class="diet-emoji">&#x1F389;</span>
+            <div>
+              <div class="diet-label">Balanced</div>
+              <div class="diet-desc">All food groups, moderate</div>
+            </div>
+          </div>
+          <button class="toggle on" aria-label="Balanced toggle"></button>
+        </div>
+      </div>
+
+      <!-- ── Allergen checklist ── -->
+      <div class="section">
+        <h2 class="section-title">Allergens to Exclude</h2>
+        <p class="section-subtitle">Tap to exclude from your meals</p>
+        <div class="allergen-grid">
+          <div class="allergen-item" data-allergen="gluten">
+            <span class="allergen-check">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 6L5 9L10 3"/>
+              </svg>
+            </span>
+            <span class="allergen-emoji">&#x1F33E;</span>
+            <span class="allergen-name">Gluten</span>
+          </div>
+          <div class="allergen-item" data-allergen="dairy">
+            <span class="allergen-check">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 6L5 9L10 3"/>
+              </svg>
+            </span>
+            <span class="allergen-emoji">&#x1F95B;</span>
+            <span class="allergen-name">Dairy</span>
+          </div>
+          <div class="allergen-item" data-allergen="nuts">
+            <span class="allergen-check">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 6L5 9L10 3"/>
+              </svg>
+            </span>
+            <span class="allergen-emoji">&#x1F95C;</span>
+            <span class="allergen-name">Nuts</span>
+          </div>
+          <div class="allergen-item excluded" data-allergen="shellfish">
+            <span class="allergen-check">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 6L5 9L10 3"/>
+              </svg>
+            </span>
+            <span class="allergen-emoji">&#x1F991;</span>
+            <span class="allergen-name">Shellfish</span>
+          </div>
+          <div class="allergen-item" data-allergen="eggs">
+            <span class="allergen-check">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 6L5 9L10 3"/>
+              </svg>
+            </span>
+            <span class="allergen-emoji">&#x1F95A;</span>
+            <span class="allergen-name">Eggs</span>
+          </div>
+          <div class="allergen-item" data-allergen="soy">
+            <span class="allergen-check">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 6L5 9L10 3"/>
+              </svg>
+            </span>
+            <span class="allergen-emoji">&#x1F33D;</span>
+            <span class="allergen-name">Soy</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Daily kcal stepper ── -->
+      <div class="section">
+        <h2 class="section-title">Daily Calorie Target</h2>
+        <p class="section-subtitle">Adjust to your energy needs</p>
+        <div class="kcal-card">
+          <div class="kcal-value-wrap">
+            <span class="kcal-number" id="kcalValue">2000</span>
+            <span class="kcal-unit">kcal/day</span>
+          </div>
+          <div class="kcal-stepper">
+            <button class="kcal-btn" id="kcalMinus" aria-label="Decrease calories">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M5 12H19"/>
+              </svg>
+            </button>
+            <div style="min-width: 80px;"></div>
+            <button class="kcal-btn" id="kcalPlus" aria-label="Increase calories">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M12 5V19M5 12H19"/>
+              </svg>
+            </button>
+          </div>
+          <div class="kcal-hint">Step: 100 kcal &middot; Range: 1200 &ndash; 3500</div>
+        </div>
+      </div>
+
+      <!-- ── Save button ── -->
+      <div class="save-section">
+        <button class="save-btn" id="saveBtn">
+          <span class="check-icon">&#x2713;</span>
+          Save preferences
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">&#x2705; Preferences saved!</div>
+
+    <!-- Bottom nav -->
+    <div class="bottom-nav">
+      <button class="bottom-nav-item">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M12 3L4 9V21H9V14H15V21H20V9L12 3Z"/>
+        </svg>
+        Home
+      </button>
+      <button class="bottom-nav-item">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M18 8H16V4H8V8H6C4.89543 8 4 8.89543 4 10V20C4 21.1046 4.89543 22 6 22H18C19.1046 22 20 21.1046 20 20V10C20 8.89543 19.1046 8 18 8Z"/>
+          <path d="M16 4C16 2.89543 15.1046 2 14 2H10C8.89543 2 8 2.89543 8 4"/>
+        </svg>
+        Menu
+      </button>
+      <button class="bottom-nav-item">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M6 4H18C19.1046 4 20 4.89543 20 6V18C20 19.1046 19.1046 20 18 20H6C4.89543 20 4 19.1046 4 18V6C4 4.89543 4.89543 4 6 4Z"/>
+          <path d="M4 10H20"/>
+          <path d="M9 4V10"/>
+          <path d="M15 4V10"/>
+        </svg>
+        Plan
+      </button>
+      <button class="bottom-nav-item active">
+        <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        Profile
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ── Goal chips (single select) ──
+    document.querySelectorAll('.goal-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.goal-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+      });
+    });
+
+    // ── Diet toggles ──
+    document.querySelectorAll('.toggle').forEach(toggle => {
+      toggle.addEventListener('click', () => {
+        toggle.classList.toggle('on');
+      });
+    });
+
+    // ── Allergen checklist ──
+    document.querySelectorAll('.allergen-item').forEach(item => {
+      item.addEventListener('click', () => {
+        item.classList.toggle('excluded');
+      });
+    });
+
+    // ── Kcal stepper ──
+    const kcalEl = document.getElementById('kcalValue');
+    const kcalMinus = document.getElementById('kcalMinus');
+    const kcalPlus = document.getElementById('kcalPlus');
+    let kcal = 2000;
+    const KCAL_MIN = 1200;
+    const KCAL_MAX = 3500;
+    const KCAL_STEP = 100;
+
+    function updateKcal() {
+      kcalEl.textContent = kcal.toLocaleString();
+      kcalMinus.disabled = kcal <= KCAL_MIN;
+      kcalPlus.disabled = kcal >= KCAL_MAX;
+    }
+
+    kcalMinus.addEventListener('click', () => {
+      if (kcal > KCAL_MIN) { kcal -= KCAL_STEP; updateKcal(); }
+    });
+
+    kcalPlus.addEventListener('click', () => {
+      if (kcal < KCAL_MAX) { kcal += KCAL_STEP; updateKcal(); }
+    });
+
+    updateKcal();
+
+    // ── Save button with toast ──
+    const saveBtn = document.getElementById('saveBtn');
+    const toast = document.getElementById('toast');
+
+    saveBtn.addEventListener('click', () => {
+      toast.classList.add('show');
+      saveBtn.style.opacity = '0.7';
+      setTimeout(() => {
+        toast.classList.remove('show');
+        saveBtn.style.opacity = '1';
+      }, 2500);
+    });
+  </script>
+</body>
+</html>
