@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your Cart — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .screen {
+      max-width: var(--viewport-width);
+      margin: 0 auto;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .cart-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      padding: 0 var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .cart-appbar h1 {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+    }
+
+    .app-bar-btn {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--text-secondary);
+      padding: 4px 8px;
+      border-radius: var(--radius-full);
+      transition: background 0.15s ease;
+    }
+
+    .app-bar-btn:hover {
+      background: var(--bg-dark);
+    }
+
+    /* ── Scrollable body ── */
+    .cart-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: var(--space-8);
+    }
+
+    /* ── Item count badge ── */
+    .item-count {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      padding: var(--space-3) var(--safe-area-x) var(--space-2);
+    }
+
+    /* ── Line item ── */
+    .line-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--safe-area-x);
+      background: var(--bg-secondary);
+      margin: 0 var(--safe-area-x) var(--space-2);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .line-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-s);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .thumb-green {
+      background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    }
+
+    .thumb-orange {
+      background: linear-gradient(135deg, #FFF3E0, #FFE0B2);
+    }
+
+    .thumb-brown {
+      background: linear-gradient(135deg, #EFEBE9, #D7CCC8);
+    }
+
+    .thumb-yellow {
+      background: linear-gradient(135deg, #FFFDE7, #FFF9C4);
+    }
+
+    .thumb-teal {
+      background: linear-gradient(135deg, #E0F2F1, #B2DFDB);
+    }
+
+    .line-details {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .line-name {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .line-unit {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ── Qty stepper ── */
+    .qty-stepper {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: var(--bg-secondary);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--color-primary);
+      transition: background 0.15s ease;
+    }
+
+    .qty-btn:hover {
+      background: var(--bg-dark);
+    }
+
+    .qty-btn:active {
+      background: var(--divider);
+    }
+
+    .qty-value {
+      width: 28px;
+      text-align: center;
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      border-left: 1.5px solid var(--border);
+      border-right: 1.5px solid var(--border);
+      line-height: 32px;
+    }
+
+    /* ── Line price ── */
+    .line-price {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      min-width: 52px;
+      text-align: right;
+    }
+
+    /* ── Remove button ── */
+    .line-remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+      flex-shrink: 0;
+      opacity: 0.5;
+      transition: opacity 0.15s ease;
+    }
+
+    .line-remove:hover {
+      opacity: 1;
+    }
+
+    /* ── Promo code ── */
+    .promo-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      margin: var(--space-4) var(--safe-area-x) var(--space-2);
+    }
+
+    .promo-input {
+      flex: 1;
+    }
+
+    .promo-apply {
+      padding: var(--space-2) var(--space-4);
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-full);
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.15s ease;
+    }
+
+    .promo-apply:hover {
+      filter: brightness(0.95);
+    }
+
+    /* ── Divider ── */
+    .cart-divider {
+      height: 1px;
+      background: var(--divider);
+      margin: var(--space-3) var(--safe-area-x);
+    }
+
+    /* ── Summary block ── */
+    .summary {
+      padding: var(--space-2) var(--safe-area-x);
+      background: var(--bg-secondary);
+      margin: 0 var(--safe-area-x) var(--space-4);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-2) 0;
+    }
+
+    .summary-label {
+      font-size: var(--body-size);
+      color: var(--text-secondary);
+    }
+
+    .summary-value {
+      font-size: var(--body-size);
+      color: var(--text-primary);
+    }
+
+    .summary-row.total {
+      border-top: 1px solid var(--divider);
+      padding-top: var(--space-3);
+      margin-top: var(--space-1);
+    }
+
+    .summary-row.total .summary-label {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+    }
+
+    .summary-row.total .summary-value {
+      font-size: var(--h3-size);
+      font-weight: var(--h3-weight);
+      color: var(--text-primary);
+    }
+
+    /* ── Sticky checkout ── */
+    .checkout-sticky {
+      position: sticky;
+      bottom: 0;
+      padding: var(--space-3) var(--safe-area-x);
+      padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      z-index: 100;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: var(--space-3);
+      background: var(--color-primary);
+      color: white;
+      border: none;
+      border-radius: var(--radius-m);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      transition: filter 0.15s ease;
+      box-shadow: var(--shadow-s);
+    }
+
+    .checkout-btn:hover {
+      filter: brightness(0.95);
+    }
+
+    .checkout-btn:active {
+      filter: brightness(0.9);
+    }
+
+    .checkout-total {
+      font-weight: 700;
+    }
+
+    /* ── Empty cart state ── */
+    .empty-cart {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-16) var(--safe-area-x);
+      text-align: center;
+    }
+
+    .empty-cart-icon {
+      font-size: 64px;
+      margin-bottom: var(--space-4);
+    }
+
+    .empty-cart-title {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+      margin-bottom: var(--space-2);
+    }
+
+    .empty-cart-sub {
+      font-size: var(--body-size);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-6);
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+
+    <!-- App Bar -->
+    <div class="cart-appbar">
+      <button class="app-bar-btn" title="Back">&#8592;</button>
+      <h1>Your cart</h1>
+      <div style="width: 38px;"></div>
+    </div>
+
+    <!-- Scrollable cart body -->
+    <div class="cart-scroll">
+
+      <!-- Item count -->
+      <div class="item-count">5 items</div>
+
+      <!-- Line item 1 -->
+      <div class="line-item">
+        <div class="line-thumb thumb-green">🥗</div>
+        <div class="line-details">
+          <div class="line-name">Canarian Salad</div>
+          <div class="line-unit">€8.90 each</div>
+        </div>
+        <div class="qty-stepper">
+          <button class="qty-btn">−</button>
+          <div class="qty-value">1</div>
+          <button class="qty-btn">+</button>
+        </div>
+        <div class="line-price">€8.90</div>
+        <button class="line-remove" title="Remove">🗑️</button>
+      </div>
+
+      <!-- Line item 2 -->
+      <div class="line-item">
+        <div class="line-thumb thumb-orange">🐟</div>
+        <div class="line-details">
+          <div class="line-name">Pescado a la Plancha</div>
+          <div class="line-unit">€14.50 each</div>
+        </div>
+        <div class="qty-stepper">
+          <button class="qty-btn">−</button>
+          <div class="qty-value">1</div>
+          <button class="qty-btn">+</button>
+        </div>
+        <div class="line-price">€14.50</div>
+        <button class="line-remove" title="Remove">🗑️</button>
+      </div>
+
+      <!-- Line item 3 -->
+      <div class="line-item">
+        <div class="line-thumb thumb-brown">🍌</div>
+        <div class="line-details">
+          <div class="line-name">Papas con Plátano</div>
+          <div class="line-unit">€6.90 each</div>
+        </div>
+        <div class="qty-stepper">
+          <button class="qty-btn">−</button>
+          <div class="qty-value">2</div>
+          <button class="qty-btn">+</button>
+        </div>
+        <div class="line-price">€13.80</div>
+        <button class="line-remove" title="Remove">🗑️</button>
+      </div>
+
+      <!-- Line item 4 -->
+      <div class="line-item">
+        <div class="line-thumb thumb-yellow">🍮</div>
+        <div class="line-details">
+          <div class="line-name">Queso Flor de Guía</div>
+          <div class="line-unit">€9.90 each</div>
+        </div>
+        <div class="qty-stepper">
+          <button class="qty-btn">−</button>
+          <div class="qty-value">1</div>
+          <button class="qty-btn">+</button>
+        </div>
+        <div class="line-price">€9.90</div>
+        <button class="line-remove" title="Remove">🗑️</button>
+      </div>
+
+      <!-- Line item 5 -->
+      <div class="line-item">
+        <div class="line-thumb thumb-teal">🥤</div>
+        <div class="line-details">
+          <div class="line-name">Fresh Goji Juice</div>
+          <div class="line-unit">€4.50 each</div>
+        </div>
+        <div class="qty-stepper">
+          <button class="qty-btn">−</button>
+          <div class="qty-value">1</div>
+          <button class="qty-btn">+</button>
+        </div>
+        <div class="line-price">€4.50</div>
+        <button class="line-remove" title="Remove">🗑️</button>
+      </div>
+
+      <!-- Promo code -->
+      <div class="promo-row">
+        <input type="text" class="input promo-input" placeholder="Promo code">
+        <button class="promo-apply">Apply</button>
+      </div>
+
+      <!-- Divider -->
+      <div class="cart-divider"></div>
+
+      <!-- Order Summary -->
+      <div class="summary">
+        <div class="summary-row">
+          <span class="summary-label">Subtotal</span>
+          <span class="summary-value">€51.60</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-label">Delivery</span>
+          <span class="summary-value">€3.50</span>
+        </div>
+        <div class="summary-row total">
+          <span class="summary-label">Total</span>
+          <span class="summary-value">€55.10</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sticky Checkout button -->
+    <div class="checkout-sticky">
+      <button class="checkout-btn">
+        Checkout <span class="checkout-total">€55.10</span>
+      </button>
+    </div>
+
+  </div>
+</body>
+</html>
