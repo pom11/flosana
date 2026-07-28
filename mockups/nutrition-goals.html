@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flosana — Nutrition &amp; Goals</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .nutrition-screen {
+      position: relative;
+      width: 100%;
+      max-width: var(--viewport-width);
+      height: 844px;
+      background: var(--bg-primary);
+      border-radius: var(--radius-l);
+      box-shadow: var(--shadow-l);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Status bar ── */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      font-size: var(--caption-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .status-bar .time { font-size: 13px; font-weight: 600; }
+    .status-bar .icons { font-size: 16px; letter-spacing: 4px; }
+
+    /* ── App bar ── */
+    .app-bar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      flex-shrink: 0;
+    }
+
+    .app-bar h1 {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+    }
+
+    .app-bar .spacer { flex: 1; }
+
+    .settings-btn {
+      font-size: 20px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: var(--space-1);
+    }
+
+    /* ── Date row ── */
+    .date-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      background: var(--bg-secondary);
+    }
+
+    .date-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: var(--color-primary);
+      cursor: pointer;
+      padding: var(--space-1);
+    }
+
+    .date-label {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 180px;
+      text-align: center;
+    }
+
+    /* ── Scrollable content ── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: calc(var(--nav-height) + var(--space-6));
+    }
+
+    .section {
+      padding: var(--space-4) var(--safe-area-x);
+    }
+
+    .section-title {
+      font-size: var(--body-small-size);
+      font-weight: var(--body-small-weight);
+      text-transform: var(--label-case);
+      letter-spacing: var(--label-tracking);
+      color: var(--text-secondary);
+      margin-bottom: var(--space-3);
+    }
+
+    /* ── Calorie donut ── */
+    .calorie-ring-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: var(--space-6) 0;
+    }
+
+    .calorie-ring {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--color-primary) 0deg,
+        var(--color-primary) calc(1480 / 2000 * 360deg),
+        var(--bg-dark) calc(1480 / 2000 * 360deg)
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .calorie-ring::after {
+      content: '';
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+    }
+
+    .calorie-center {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .calorie-consumed {
+      font-size: var(--display-size);
+      font-weight: var(--display-weight);
+      color: var(--color-primary);
+      line-height: 1.1;
+    }
+
+    .calorie-total {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    .calorie-label {
+      margin-top: var(--space-2);
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+    }
+
+    .calorie-label span {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    /* ── Macro bars ── */
+    .macro-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    .macro-row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .macro-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .macro-name {
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .macro-values {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+    }
+
+    .macro-values .current {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .macro-bar-bg {
+      height: 8px;
+      background: var(--bg-dark);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .macro-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+      transition: width 0.3s ease;
+    }
+
+    .macro-bar-fill.protein {
+      background: var(--color-primary);
+      width: calc(120 / 150 * 100%);
+    }
+
+    .macro-bar-fill.carbs {
+      background: var(--color-accent);
+      width: calc(160 / 220 * 100%);
+    }
+
+    .macro-bar-fill.fat {
+      background: var(--color-secondary);
+      width: calc(45 / 60 * 100%);
+    }
+
+    /* ── Today's meals ── */
+    .meals-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .meal-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      border: 1px solid var(--border);
+    }
+
+    .meal-emoji {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-s);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .meal-emoji.breakfast { background: rgba(46, 125, 50, 0.08); }
+    .meal-emoji.lunch { background: rgba(255, 111, 0, 0.08); }
+    .meal-emoji.snack { background: rgba(0, 137, 123, 0.08); }
+
+    .meal-info { flex: 1; }
+
+    .meal-name {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .meal-macros {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .meal-macros span {
+      margin-right: var(--space-2);
+    }
+
+    .meal-cal {
+      font-size: var(--body-small-size);
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* ── Weekly chart ── */
+    .weekly-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: var(--space-2);
+      height: 120px;
+      padding: var(--space-3) 0;
+    }
+
+    .chart-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-1);
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .chart-bar {
+      width: 100%;
+      border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+      background: var(--color-primary);
+      min-height: 4px;
+      transition: height 0.3s ease;
+    }
+
+    .chart-bar.high { background: var(--color-primary); }
+    .chart-bar.medium { background: var(--color-primary-light); }
+    .chart-bar.low { background: var(--color-primary-light); opacity: 0.6; }
+
+    .chart-day {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .chart-day.today {
+      color: var(--color-primary);
+    }
+
+    /* ── Bottom nav ── */
+    .bottom-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: var(--viewport-width);
+      z-index: 100;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-1);
+    }
+
+    .bottom-nav-item.active {
+      color: var(--color-primary);
+    }
+
+    .bottom-nav-item .icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="nutrition-screen">
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <span class="icons">📶 🔋</span>
+    </div>
+
+    <!-- App bar -->
+    <div class="app-bar">
+      <h1>Nutrition</h1>
+      <span class="spacer"></span>
+      <button class="settings-btn">⚙️</button>
+    </div>
+
+    <!-- Date row -->
+    <div class="date-row">
+      <button class="date-btn">‹</button>
+      <span class="date-label">Tuesday, 28 July</span>
+      <button class="date-btn">›</button>
+    </div>
+
+    <!-- Scrollable content -->
+    <div class="content">
+      <!-- Calorie ring -->
+      <div class="section">
+        <div class="calorie-ring-wrap">
+          <div class="calorie-ring">
+            <div class="calorie-center">
+              <div class="calorie-consumed">1,480</div>
+              <div class="calorie-total">/ 2,000 kcal</div>
+            </div>
+          </div>
+          <div class="calorie-label"><span>520 kcal</span> remaining</div>
+        </div>
+      </div>
+
+      <!-- Macro progress bars -->
+      <div class="section">
+        <div class="section-title">Macronutrients</div>
+        <div class="macro-list">
+          <div class="macro-row">
+            <div class="macro-header">
+              <span class="macro-name">🥩 Protein</span>
+              <span class="macro-values"><span class="current">120</span> / 150 g</span>
+            </div>
+            <div class="macro-bar-bg">
+              <div class="macro-bar-fill protein"></div>
+            </div>
+          </div>
+          <div class="macro-row">
+            <div class="macro-header">
+              <span class="macro-name">🍞 Carbs</span>
+              <span class="macro-values"><span class="current">160</span> / 220 g</span>
+            </div>
+            <div class="macro-bar-bg">
+              <div class="macro-bar-fill carbs"></div>
+            </div>
+          </div>
+          <div class="macro-row">
+            <div class="macro-header">
+              <span class="macro-name">🥑 Fat</span>
+              <span class="macro-values"><span class="current">45</span> / 60 g</span>
+            </div>
+            <div class="macro-bar-bg">
+              <div class="macro-bar-fill fat"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today's meals -->
+      <div class="section">
+        <div class="section-title">Today's meals</div>
+        <div class="meals-list">
+          <div class="meal-row">
+            <div class="meal-emoji breakfast">🥑</div>
+            <div class="meal-info">
+              <div class="meal-name">Avena canaria con plátano</div>
+              <div class="meal-macros"><span>P 18g</span><span>C 52g</span><span>F 14g</span></div>
+            </div>
+            <div class="meal-cal">420 kcal</div>
+          </div>
+          <div class="meal-row">
+            <div class="meal-emoji lunch">🥗</div>
+            <div class="meal-info">
+              <div class="meal-name">Ensalada mojarra</div>
+              <div class="meal-macros"><span>P 42g</span><span>C 28g</span><span>F 18g</span></div>
+            </div>
+            <div class="meal-cal">510 kcal</div>
+          </div>
+          <div class="meal-row">
+            <div class="meal-emoji snack">🍊</div>
+            <div class="meal-info">
+              <div class="meal-name">Zumo de naranja natural</div>
+              <div class="meal-macros"><span>P 2g</span><span>C 24g</span><span>F 0g</span></div>
+            </div>
+            <div class="meal-cal">110 kcal</div>
+          </div>
+          <div class="meal-row">
+            <div class="meal-emoji lunch">🍗</div>
+            <div class="meal-info">
+              <div class="meal-name">Pollo al mojo picón</div>
+              <div class="meal-macros"><span>P 58g</span><span>C 42g</span><span>F 13g</span></div>
+            </div>
+            <div class="meal-cal">440 kcal</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Weekly chart -->
+      <div class="section">
+        <div class="section-title">This week</div>
+        <div class="weekly-chart">
+          <div class="chart-col">
+            <div class="chart-bar low" style="height: 55%;"></div>
+            <span class="chart-day">Mon</span>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bar medium" style="height: 75%;"></div>
+            <span class="chart-day">Tue</span>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bar high" style="height: 90%;"></div>
+            <span class="chart-day">Wed</span>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bar medium" style="height: 68%;"></div>
+            <span class="chart-day">Thu</span>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bar high" style="height: 82%;"></div>
+            <span class="chart-day">Fri</span>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bar low" style="height: 45%;"></div>
+            <span class="chart-day">Sat</span>
+          </div>
+          <div class="chart-col">
+            <div class="chart-bar medium" style="height: 60%;"></div>
+            <span class="chart-day today">Sun</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom nav -->
+    <nav class="bottom-nav">
+      <a class="bottom-nav-item">
+        <span class="icon">🏠</span>
+        Home
+      </a>
+      <a class="bottom-nav-item">
+        <span class="icon">🍽️</span>
+        Menu
+      </a>
+      <a class="bottom-nav-item active">
+        <span class="icon">📋</span>
+        Plan
+      </a>
+      <a class="bottom-nav-item">
+        <span class="icon">👤</span>
+        Profile
+      </a>
+    </nav>
+  </div>
+</body>
+</html>
