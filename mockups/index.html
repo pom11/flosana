@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flosana — App Mockups</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-family, -apple-system, system-ui, sans-serif);
+    background: var(--bg-secondary, #f4f6f3);
+    color: var(--color-primary-dark, #1B5E20);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Header */
+  .hero {
+    background: linear-gradient(135deg, var(--color-primary, #2E7D32), var(--color-primary-dark, #1B5E20));
+    color: #fff;
+    padding: 56px 24px 48px;
+    text-align: center;
+  }
+  .hero .logo {
+    font-size: 48px; font-weight: 800; letter-spacing: -1px;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .hero .logo::before { content: "🥗"; font-size: 40px; }
+  .hero p { margin-top: 10px; font-size: 17px; opacity: .92; font-weight: 500; }
+  .hero .meta { margin-top: 18px; font-size: 13px; opacity: .8; }
+  .hero .meta b { background: rgba(255,255,255,.18); padding: 4px 12px; border-radius: 999px; }
+  /* Layout */
+  main { max-width: 1200px; margin: 0 auto; padding: 40px 24px 80px; }
+  .section { margin-top: 48px; }
+  .section:first-child { margin-top: 8px; }
+  .section h2 {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--color-primary, #2E7D32);
+    padding-bottom: 12px; margin-bottom: 24px;
+    border-bottom: 2px solid var(--divider, #e2e8e0);
+    display: flex; align-items: baseline; gap: 10px;
+  }
+  .section h2 span { color: #9bb0a3; font-weight: 600; letter-spacing: 0; font-size: 12px; text-transform: none; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 32px 24px;
+  }
+  /* Phone card */
+  .phone { text-decoration: none; color: inherit; display: flex; flex-direction: column; align-items: center; }
+  .frame {
+    width: 210px; height: 455px;
+    background: #0c1410; border-radius: 32px;
+    padding: 9px; box-shadow: 0 12px 32px rgba(20,40,28,.18);
+    transition: transform .18s ease, box-shadow .18s ease;
+    position: relative;
+  }
+  .phone:hover .frame { transform: translateY(-6px); box-shadow: 0 20px 44px rgba(20,40,28,.28); }
+  .notch {
+    position: absolute; top: 9px; left: 50%; transform: translateX(-50%);
+    width: 78px; height: 20px; background: #0c1410; border-radius: 0 0 14px 14px; z-index: 3;
+  }
+  .screen {
+    width: 100%; height: 100%; border-radius: 24px; overflow: hidden;
+    background: #fff; position: relative;
+  }
+  /* iframe rendered at true 390x844 then scaled to fit the 192x437 inner area */
+  .screen iframe {
+    width: 390px; height: 844px; border: 0;
+    transform: scale(0.4923); transform-origin: top left;
+    pointer-events: none;
+  }
+  .caption { margin-top: 12px; font-size: 13px; font-weight: 600; text-align: center; color: #33463c; }
+  .caption small { display: block; font-weight: 500; color: #9bb0a3; font-size: 11px; margin-top: 2px; }
+  footer { text-align: center; padding: 32px; color: #9bb0a3; font-size: 12px; }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="logo">Flosana</div>
+    <p>Meal prep from Tenerife — fresh, healthy, built for gym life</p>
+    <div class="meta"><b>32 screens · subscription &amp; one-time · delivery or pickup</b></div>
+  </header>
+  <main id="app"></main>
+  <footer>Flosana mobile app — interactive HTML mockups · click any screen to open full size</footer>
+
+<script>
+const SECTIONS = [
+  ["Auth &amp; Onboarding", [
+    ["splash","Splash"],["onboarding","Onboarding"],["login","Login"],
+    ["signup","Sign up"],["otp","Phone / OTP"],["forgot-password","Forgot password"],
+  ]],
+  ["Discovery", [
+    ["home","Home"],["catalog","Meal catalog"],["meal-detail","Meal detail"],["search","Search"],
+  ]],
+  ["Plans &amp; Order", [
+    ["plans","Subscription plans"],["meal-planner","Weekly planner"],["one-time-order","One-time order"],
+    ["cart","Cart"],["checkout","Checkout"],["delivery-pickup","Delivery vs pickup"],
+    ["address-map","Address · map"],["pickup-location","Pickup location"],["payment-methods","Payment methods"],
+    ["promo-referral","Promo / referral"],["order-confirmation","Order confirmed"],
+    ["order-tracking","Order tracking"],["order-history","Order history"],
+  ]],
+  ["Account", [
+    ["subscription-management","Manage plan"],["nutrition-goals","Nutrition &amp; goals"],
+    ["dietary-preferences","Dietary prefs"],["profile","Profile"],["favorites","Favorites"],
+    ["notifications","Notifications"],["ratings-reviews","Ratings &amp; reviews"],
+    ["help-support","Support chat"],["settings","Settings"],
+  ]],
+];
+const app = document.getElementById('app');
+for (const [title, screens] of SECTIONS) {
+  const sec = document.createElement('section');
+  sec.className = 'section';
+  sec.innerHTML = `<h2>${title} <span>${screens.length} screens</span></h2>`;
+  const grid = document.createElement('div');
+  grid.className = 'grid';
+  for (const [file, label] of screens) {
+    const a = document.createElement('a');
+    a.className = 'phone';
+    a.href = `${file}.html`;
+    a.innerHTML = `
+      <div class="frame">
+        <div class="notch"></div>
+        <div class="screen"><iframe loading="lazy" src="${file}.html" title="${label}"></iframe></div>
+      </div>
+      <div class="caption">${label}<small>${file}.html</small></div>`;
+    grid.appendChild(a);
+  }
+  sec.appendChild(grid);
+  app.appendChild(sec);
+}
+</script>
+</body>
+</html>
