@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery or Pickup — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .dp-screen {
+      max-width: var(--viewport-width);
+      margin: 0 auto;
+      background: var(--bg-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── App bar ── */
+    .dp-appbar {
+      height: var(--appbar-height);
+      display: flex;
+      align-items: center;
+      padding-left: var(--safe-area-x);
+      padding-right: var(--safe-area-x);
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--divider);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .dp-appbar .back-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      background: none;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .dp-appbar-title {
+      flex: 1;
+      text-align: center;
+      font-size: var(--h2-size);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dp-appbar-spacer {
+      width: 36px;
+    }
+
+    /* ── Content ── */
+    .dp-content {
+      flex: 1;
+      padding: var(--space-6) var(--safe-area-x);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+
+    /* ── Mode cards ── */
+    .mode-card {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-s);
+      border: 2.5px solid transparent;
+      padding: var(--space-6) var(--space-4);
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.1s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode-card:active {
+      transform: scale(0.985);
+    }
+
+    .mode-card.selected {
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.10), var(--shadow-m);
+    }
+
+    /* Subtle gradient strip on left edge */
+    .mode-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      border-radius: var(--radius-m) 0 0 var(--radius-m);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .mode-card.selected::before {
+      opacity: 1;
+    }
+
+    .mode-card.delivery-mode::before {
+      background: linear-gradient(180deg, var(--color-primary), var(--color-primary-dark));
+    }
+
+    .mode-card.pickup-mode::before {
+      background: linear-gradient(180deg, var(--color-secondary), #00695C);
+    }
+
+    .mode-card.pickup-mode.selected {
+      border-color: var(--color-secondary);
+      box-shadow: 0 0 0 3px rgba(0, 137, 123, 0.10), var(--shadow-m);
+    }
+
+    /* Emoji icon container */
+    .mode-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-m);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+
+    .delivery-mode .mode-icon {
+      background: linear-gradient(135deg, #E8F5E9, #C8E6C9);
+    }
+
+    .pickup-mode .mode-icon {
+      background: linear-gradient(135deg, #E0F2F1, #B2DFDB);
+    }
+
+    .mode-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mode-title {
+      font-size: var(--h2-size);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .mode-subtitle {
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+      line-height: var(--body-small-line);
+    }
+
+    .mode-subtitle .sep {
+      margin: 0 4px;
+      color: var(--text-muted);
+    }
+
+    /* Radio indicator */
+    .mode-radio {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease;
+    }
+
+    .mode-card.selected .mode-radio {
+      border-color: var(--color-primary);
+    }
+
+    .pickup-mode.selected .mode-radio {
+      border-color: var(--color-secondary);
+    }
+
+    .mode-radio::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      transform: scale(0);
+      transition: transform 0.15s ease;
+    }
+
+    .pickup-mode.selected .mode-radio::after {
+      background: var(--color-secondary);
+    }
+
+    .mode-card.selected .mode-radio::after {
+      transform: scale(1);
+    }
+
+    /* ── Continue section ── */
+    .dp-action {
+      padding: var(--space-4) var(--safe-area-x);
+      padding-bottom: calc(var(--space-4) + 16px);
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+    }
+
+    .btn-continue {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-6);
+      border: none;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--bg-secondary);
+      font-family: var(--font-family);
+      font-size: var(--body-size);
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      box-shadow: var(--shadow-m);
+      letter-spacing: 0.3px;
+    }
+
+    .btn-continue:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-continue:active {
+      filter: brightness(0.9);
+    }
+
+    .btn-continue .arrow {
+      font-size: 18px;
+    }
+
+    /* ── Delivery detail strip (shown when delivery selected) ── */
+    .delivery-detail {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-s);
+      padding: var(--space-4);
+      display: none;
+    }
+
+    .delivery-detail.visible {
+      display: block;
+    }
+
+    .delivery-detail-title {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: var(--space-2);
+    }
+
+    .address-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) 0;
+    }
+
+    .address-icon {
+      font-size: 18px;
+    }
+
+    .address-text {
+      flex: 1;
+      font-size: var(--body-small-size);
+      color: var(--text-secondary);
+    }
+
+    .change-link {
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: var(--color-primary);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: var(--space-1);
+    }
+  </style>
+</head>
+<body>
+  <div class="dp-screen">
+
+    <!-- App bar -->
+    <div class="dp-appbar">
+      <button class="back-btn" aria-label="Back">&#8592;</button>
+      <span class="dp-appbar-title">How do you want it?</span>
+      <div class="dp-appbar-spacer"></div>
+    </div>
+
+    <!-- Content -->
+    <div class="dp-content">
+
+      <!-- Delivery card (selected by default) -->
+      <div class="mode-card delivery-mode selected" id="card-delivery" onclick="selectMode('delivery')">
+        <div class="mode-icon">🚚</div>
+        <div class="mode-text">
+          <div class="mode-title">Delivery</div>
+          <div class="mode-subtitle">
+            To your door
+            <span class="sep">·</span>
+            from &euro;3.50
+            <span class="sep">·</span>
+            30-45 min
+          </div>
+        </div>
+        <div class="mode-radio"></div>
+      </div>
+
+      <!-- Pickup card -->
+      <div class="mode-card pickup-mode" id="card-pickup" onclick="selectMode('pickup')">
+        <div class="mode-icon">🏬</div>
+        <div class="mode-text">
+          <div class="mode-title">Pickup</div>
+          <div class="mode-subtitle">
+            Flo Tenerife
+            <span class="sep">·</span>
+            free
+            <span class="sep">·</span>
+            ready in 20 min
+          </div>
+        </div>
+        <div class="mode-radio"></div>
+      </div>
+
+      <!-- Delivery address detail (shown when delivery selected) -->
+      <div class="delivery-detail visible" id="delivery-detail">
+        <div class="delivery-detail-title">Deliver to</div>
+        <div class="address-row">
+          <span class="address-icon">📍</span>
+          <span class="address-text">C. de San Agustín 12, Santa Cruz de Tenerife</span>
+          <button class="change-link">Change</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Continue action -->
+    <div class="dp-action">
+      <button class="btn-continue" onclick="continueAction()">
+        Continue
+        <span class="arrow">&#8594;</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    var selectedMode = 'delivery';
+
+    function selectMode(mode) {
+      selectedMode = mode;
+
+      var deliveryCard = document.getElementById('card-delivery');
+      var pickupCard = document.getElementById('card-pickup');
+      var detail = document.getElementById('delivery-detail');
+
+      if (mode === 'delivery') {
+        deliveryCard.classList.add('selected');
+        pickupCard.classList.remove('selected');
+        detail.classList.add('visible');
+      } else {
+        pickupCard.classList.add('selected');
+        deliveryCard.classList.remove('selected');
+        detail.classList.remove('visible');
+      }
+    }
+
+    function continueAction() {
+      alert('Continuing with ' + selectedMode);
+    }
+  </script>
+</body>
+</html>
