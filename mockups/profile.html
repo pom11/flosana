@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — Flosana</title>
+  <link rel="stylesheet" href="tokens.css">
+  <style>
+    body {
+      background: var(--bg-dark);
+    }
+
+    .phone-frame {
+      width: var(--viewport-width);
+      height: 844px;
+      margin: 40px auto 0;
+      background: var(--bg-primary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-l);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Scrollable content ── */
+    .profile-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: calc(var(--nav-height) + var(--space-6));
+    }
+
+    /* ── Profile header ── */
+    .profile-header {
+      background: linear-gradient(135deg, var(--color-primary-dark), var(--color-primary), var(--color-primary-light));
+      padding: var(--space-8) var(--safe-area-x) var(--space-10);
+      text-align: center;
+      position: relative;
+    }
+
+    .profile-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      right: 0;
+      height: 24px;
+      background: var(--bg-primary);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    }
+
+    .avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius-full);
+      background: rgba(255, 255, 255, 0.25);
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto var(--space-3);
+      font-size: var(--display-size);
+      font-weight: var(--display-weight);
+      color: #fff;
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-name {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+      color: #fff;
+      margin-bottom: 2px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .profile-email {
+      font-size: var(--body-small-size);
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: var(--space-2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .edit-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--body-small-size);
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.2);
+      padding: 6px var(--space-3);
+      border-radius: var(--radius-full);
+      position: relative;
+      z-index: 1;
+      transition: background 0.15s ease;
+    }
+
+    .edit-link:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .edit-link .pencil {
+      font-size: 14px;
+    }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: flex;
+      justify-content: space-around;
+      padding: 0 var(--safe-area-x);
+      margin-top: var(--space-4);
+      margin-bottom: var(--space-6);
+      position: relative;
+      z-index: 2;
+    }
+
+    .stat-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      padding: var(--space-3) var(--space-4);
+      box-shadow: var(--shadow-s);
+      flex: 1;
+      margin: 0 var(--space-1);
+    }
+
+    .stat-icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .stat-value {
+      font-size: var(--h2-size);
+      font-weight: var(--h2-weight);
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: var(--caption-size);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ── Menu section ── */
+    .menu-section {
+      padding: 0 var(--safe-area-x);
+    }
+
+    .menu-section-title {
+      font-size: var(--label-size);
+      font-weight: var(--label-weight);
+      text-transform: var(--label-case);
+      letter-spacing: var(--label-tracking);
+      color: var(--text-secondary);
+      padding: 0 var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+
+    .menu-list {
+      background: var(--bg-secondary);
+      border-radius: var(--radius-m);
+      box-shadow: var(--shadow-xs);
+      overflow: hidden;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-3);
+      text-decoration: none;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background 0.1s ease;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .menu-item:active {
+      background: var(--bg-dark);
+    }
+
+    .menu-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-s);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .menu-icon.plan { background: rgba(46, 125, 50, 0.1); }
+    .menu-icon.address { background: rgba(0, 137, 123, 0.1); }
+    .menu-icon.payment { background: rgba(255, 111, 0, 0.1); }
+    .menu-icon.dietary { background: rgba(56, 142, 60, 0.1); }
+    .menu-icon.favorites { background: rgba(211, 47, 47, 0.1); }
+    .menu-icon.notifications { background: rgba(249, 168, 37, 0.15); }
+    .menu-icon.help { background: rgba(0, 137, 123, 0.1); }
+    .menu-icon.settings { background: rgba(117, 117, 117, 0.12); }
+
+    .menu-label {
+      flex: 1;
+      font-size: var(--body-size);
+      font-weight: var(--body-weight);
+    }
+
+    .menu-chevron {
+      color: var(--text-muted);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .menu-badge {
+      margin-right: var(--space-1);
+    }
+
+    /* ── Bottom nav ── */
+    .bottom-nav {
+      height: var(--nav-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--divider);
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+    }
+
+    .bottom-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: var(--space-1);
+    }
+
+    .bottom-nav-item.active {
+      color: var(--color-primary);
+    }
+
+    .bottom-nav-item .icon {
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="profile-scroll">
+      <!-- Profile Header -->
+      <div class="profile-header">
+        <div class="avatar">AF</div>
+        <div class="profile-name">Ana Flores</div>
+        <div class="profile-email">ana.flores@email.com</div>
+        <a href="#" class="edit-link">
+          <span class="pencil">&#9998;</span>
+          Edit
+        </a>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <span class="stat-icon">📦</span>
+          <span class="stat-value">42</span>
+          <span class="stat-label">Orders</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">🔥</span>
+          <span class="stat-value">14d</span>
+          <span class="stat-label">Streak</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-icon">⭐</span>
+          <span class="stat-value">320</span>
+          <span class="stat-label">Points</span>
+        </div>
+      </div>
+
+      <!-- Account Menu -->
+      <div class="menu-section">
+        <div class="menu-section-title">Account</div>
+        <div class="menu-list">
+          <a href="#" class="menu-item">
+            <div class="menu-icon plan">📋</div>
+            <span class="menu-label">My plan</span>
+            <span class="menu-badge badge badge-primary">Weekly</span>
+            <span class="menu-chevron">&#8250;</span>
+          </a>
+          <a href="#" class="menu-item">
+            <div class="menu-icon address">📍</div>
+            <span class="menu-label">Addresses</span>
+            <span class="menu-chevron">&#8250;</span>
+          </a>
+          <a href="#" class="menu-item">
+            <div class="menu-icon payment">💳</div>
+            <span class="menu-label">Payment methods</span>
+            <span class="menu-chevron">&#8250;</span>
+          </a>
+          <a href="#" class="menu-item">
+            <div class="menu-icon dietary">🥗</div>
+            <span class="menu-label">Dietary preferences</span>
+            <span class="menu-chevron">&#8250;</span>
+          </a>
+          <a href="#" class="menu-item">
+            <div class="menu-icon favorites">❤️</div>
+            <span class="menu-label">Favorites</span>
+            <span class="menu-chevron">&#8250;</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Support Menu -->
+      <div class="menu-section" style="margin-top: var(--space-6);">
+        <div class="menu-section-title">Support</div>
+        <div class="menu-list">
+          <a href="#" class="menu-item">
+            <div class="menu-icon notifications">🔔</div>
+            <span class="menu-label">Notifications</span>
+            <span class="menu-chevron">&#8250;</span>
+          </a>
+          <a href="#" class="menu-item">
+            <div class="menu-icon help">❓</div>
+            <span class="menu-label">Help</span>
+            <span class="menu-chevron">&#8250;</span>
+          </a>
+          <a href="#" class="menu-item">
+            <div class="menu-icon settings">⚙️</div>
+            <span class="menu-label">Settings</span>
+            <span class="menu-chevron">&#8250;</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <a href="#" class="bottom-nav-item">
+        <span class="icon">🏠</span>
+        Home
+      </a>
+      <a href="#" class="bottom-nav-item">
+        <span class="icon">🍽️</span>
+        Menu
+      </a>
+      <a href="#" class="bottom-nav-item">
+        <span class="icon">📅</span>
+        Plan
+      </a>
+      <a href="#" class="bottom-nav-item active">
+        <span class="icon">👤</span>
+        Profile
+      </a>
+    </div>
+  </div>
+</body>
+</html>
