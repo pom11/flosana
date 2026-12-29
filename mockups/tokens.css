@@ -98,9 +98,14 @@
   --shadow-m:  0 4px 16px rgba(0, 0, 0, 0.1);
   --shadow-l:  0 8px 32px rgba(0, 0, 0, 0.12);
 
+  /* ── Transitions ── */
+  --transition-fast: 0.15s ease;
+  --transition-base: 0.25s ease;
+
   /* ── Layout ── */
   --viewport-width:  390px;
   --safe-area-x:     16px;
+  --safe-area-y:     16px;   /* vertical counterpart of --safe-area-x */
   --nav-height:      56px;
   --appbar-height:   56px;
 }
