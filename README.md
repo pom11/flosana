@@ -55,9 +55,9 @@ Read this before clicking anything, so nothing surprises you.
     docs/discovery-questionnaire.md 190 questions in 24 sections — the brief for the app
     index.html                      a redirect to the gallery, for the published site
 
-- `mockups/tokens.css` — the one shared style file: 68 tokens, linked by all 34 files,
+- `mockups/tokens.css` — the one shared style file: 71 tokens, linked by all 34 files,
   and the only file whose edit reaches every screen. That includes the phone width:
-  `--viewport-width: 390px` (`mockups/tokens.css:102`) sizes 29 of the 34 screens, so
+  `--viewport-width: 390px` (`mockups/tokens.css:106`) sizes 30 of the 34 screens, so
   changing that one line resizes them.
 - `docs/discovery-questionnaire.md` asks about areas that have no screen yet: kitchen
   and operations (Q), admin and reporting (R), localization and legal (S), platform and
@@ -80,6 +80,14 @@ clean checkout — run them and you get the same:
 (Counting hyphenated properties such as `stroke-width` as well lifts the second number
 to 196. Either way, changing a token is not changing everything.)
 
+A screen can only use a name that is actually defined — in `tokens.css` or in the
+screen's own `<style>`. To list every bare `var(--x)` anywhere in the set:
+
+    python3 scripts/check_tokens.py
+
+prints one `file:line: --name` per use with no definition and exits 1 if there is at
+least one. A clean checkout prints `0 undefined var() use(s).` and exits 0.
+
 To add a screen: create `mockups/<name>.html`, copy the `<head>` of an existing screen
 (the `tokens.css` link first, then the `<style>` block), then add the screen's name to
 the `SECTIONS` list in `mockups/index.html` (lines 87-108). Nothing checks that the
@@ -90,19 +98,13 @@ but has no entry, so it is invisible unless you type its address.
 
 **Rendering**
 
-- Three screens use 20 style names that `tokens.css` never defines, so the browser
-  discards every rule that uses them: `mockups/help-support.html` (14 of the 20, over
-  50 rules) renders as an unstyled wide page rather than a phone screen;
-  `mockups/settings.html` (5) loses its card radii and top padding;
-  `mockups/meal-detail.html` (1) puts its floating buttons in the corner.
 - Nothing adapts to a small screen. There are exactly two `@media` rules in the set
   (`mockups/design-system.html:565`, `mockups/help-support.html:359`) and neither is on
   a screen. 13 of the 34 files contain no `max-width` at all, so a 390px frame on a
-  320px phone has no way to give way. 32 of the 34 ask for that 390px at all — 29 of
+  320px phone has no way to give way. 33 of the 34 ask for that 390px at all — 30 of
   them through the `--viewport-width` token, 3 of them written out (`index.html`,
-  `design-system.html`, `promo-referral.html`). The two that never set a width are
-  `help-support.html`, whose own width rule uses one of the undefined names above and is
-  therefore discarded, and `ratings-reviews.html`.
+  `design-system.html`, `promo-referral.html`). The one that never sets a width is
+  `ratings-reviews.html`.
 - `mockups/promo-referral.html:10` redefines one shared size for itself alone
   (64px where the shared file says 56px).
 - The gallery page is built by script. With JavaScript switched off it is a blank page,
