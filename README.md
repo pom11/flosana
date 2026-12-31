@@ -39,11 +39,10 @@ Read this before clicking anything, so nothing surprises you.
 - **No `<input>` in this repository has a `name` attribute** — 0 of 29:
   `grep -rhoE '<input[^>]*>' --include="*.html" . | grep -c 'name='` prints 0. Nothing
   any person types or ticks can be read, saved or sent by anything.
-- Known behaviour, worth knowing before a demo: the `<form>` at
-  `mockups/signup.html:342` has no `action`, no `method` and no handler, and its button
-  is `type="submit"` (`:435`). Pressing it, or Enter in a field, submits for real and
-  the page reloads — everything typed is lost. The login form is held shut
-  (`mockups/login.html:289` `onsubmit="return false;"`); this one is not.
+- Both `<form>`s in the set hold their own submit: `login.html:289` and
+  `mockups/signup.html:342` carry `onsubmit="return false;"`, so pressing Enter or
+  Create Account keeps what was typed on screen. Nothing reads or sends it either way.
+  `python3 scripts/check_forms_hold.py` fails if a form without that handler returns.
 - There is no error styling anywhere and no error text: no `required`, no
   `aria-invalid`, nothing that shows a mistake. The only native constraints in the set
   are `maxlength="1"` and `pattern="[0-9]"` on the six code boxes at
@@ -127,13 +126,21 @@ but has no entry, so it is invisible unless you type its address.
   only in the price demo cards of `mockups/design-system.html`.
   `python3 scripts/check_mockup_money.py` recomputes every money total from the rows
   printed with it and exits 1 if any of it drifts apart again.
-- Nutrition figures do not add up either: the weekly macro grams at
-  `mockups/meal-planner.html:773` imply roughly twice the weekly calorie target printed
-  nine lines above it (`:764`), and `mockups/search.html` labels all five of its
-  calorie badges `cal` (`:527 :546 :565 :584 :603`) where 6 other screens write `kcal`.
-- `mockups/meal-detail.html:383` has a section headed "Allergens" whose only two
-  entries are "Gluten-free" and "Dairy-free" (`:385`, `:386`). Nothing declares what is
-  in the food.
+- `mockups/search.html` labels all five of its calorie badges `cal`
+  (`:527 :546 :565 :584 :603`) where 6 other screens write `kcal`. The planner's
+  numbers recompute from its meal rows now — no day total exceeds its meals, the
+  weekly 10,452 kcal is the sum of the seven days, and the macro-gram bars are gone
+  because no row on any screen has grams to back them (`P×4 + C×4 + F×9` of the old
+  figures implied 28,080 kcal against a printed 12,062). The overall rating shows
+  4.4, the value its own star distribution weights to (4.38).
+  `python3 scripts/check_nutrition_math.py` recomputes all of it from the rows.
+- No screen declares anything about allergens. `mockups/meal-detail.html` used to
+  carry an "Allergens" section whose two entries were "⚠️ Gluten-free" and
+  "⚠️ Dairy-free" — absence claims nothing on screen can back up — and it is removed.
+  A mockup knows nothing about the food, so none may state what is or is not in it;
+  `python3 scripts/check_allergen_claims.py` fails if such a claim returns.
+  `mockups/dietary-preferences.html` keeps its own list, which is the person's
+  preference, not a statement about the food.
 - Weekdays that do not match their dates: `mockups/home.html:536` promises
   "Next delivery: Fri, Jun 15" — the year this set uses elsewhere is 2026, and 15 June
   2026 is a Monday. And `mockups/meal-planner.html:516` labels 28 July "Mon", in a week
@@ -160,7 +167,8 @@ but has no entry, so it is invisible unless you type its address.
 
 No user data of any kind. No payment integration. No real authentication. No location
 services. No admin or back-office screens. No language switch — all 35 HTML files
-declare `lang="en"`. No tests. No CI. No license file yet.
+declare `lang="en"`. No test suite — the four checkers in `scripts/` are the only
+automated checks, and there is no CI. No license file yet.
 
 ## Status
 
