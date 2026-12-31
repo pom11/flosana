@@ -119,13 +119,14 @@ but has no entry, so it is invisible unless you type its address.
   is shown under two different sample names, and the plan a person is on is labelled
   five different ways across four screens. All the names, addresses and numbers in
   these files are sample text.
-- Prices and totals disagree between screens meant to be the same order: a cart total
-  of €55.10 (`mockups/cart.html:472`) and a checkout total of €33.20
-  (`mockups/checkout.html:481`) with no item in common, one dish at three different
-  prices on three screens, one screen total 3.00 more than the sum of its own lines
-  (`mockups/checkout.html:468`, `:472`, `:476`, `:481`), and money written with `$` on
-  three screens (`order-history.html`, `order-tracking.html`, `design-system.html`)
-  where 12 other screens use `€`.
+- One dish is still priced differently on three screens
+  (`mockups/catalog.html:291`, `mockups/meal-detail.html:343`,
+  `mockups/one-time-order.html:368`). The cart → checkout → confirmation walk is one
+  basket now: €25.40 of items + €2.90 delivery + €1.90 service = €30.20, printed the
+  same on all three screens, and money on the order screens is `€` — the `$` remains
+  only in the price demo cards of `mockups/design-system.html`.
+  `python3 scripts/check_mockup_money.py` recomputes every money total from the rows
+  printed with it and exits 1 if any of it drifts apart again.
 - Nutrition figures do not add up either: the weekly macro grams at
   `mockups/meal-planner.html:773` imply roughly twice the weekly calorie target printed
   nine lines above it (`:764`), and `mockups/search.html` labels all five of its
